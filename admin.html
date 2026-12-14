@@ -2130,6 +2130,7 @@
       Items
     </button>
 
+    <button class="nav-tab" data-view="growthView">Marketing &amp; Growth</button>
     <button class="nav-tab" data-view="rotaryView">Rotary</button>
     <button class="nav-tab" data-view="pricingReferenceView">Pricing Reference</button>
 
@@ -4271,7 +4272,19 @@
     </section>
 
 
-  </main>
+  <section id="growthView" class="view">
+<h1 class="page-title">Marketing &amp; Growth</h1>
+<p>Track leads, Tuesday advertising, customer referrals and repeat service.</p>
+<div class="panel"><div class="form-grid three"><label>Reporting month<input id="fgMonth" type="month"></label><label>Monthly collections goal<input id="fgMonthly" type="number" min="0" step="1"></label><label>Annual collections goal<input id="fgAnnual" type="number" min="0" step="1"></label></div><div class="button-row"><button class="action-button" id="fgSaveGoal">Save goals</button><button class="secondary-button" id="fgRefresh">Refresh data</button></div><p id="fgMessage" role="status" class="message"></p></div>
+<div class="stats-grid" id="fgStats"></div>
+<div class="panel"><h2>Weekly marketing checklist</h2><p id="fgWeek"></p><div id="fgTasks"></div></div>
+<div class="panel"><h2>Lead tracker</h2><form id="fgLeadForm"><div class="form-grid"><label>Name<input name="name" required></label><label>Phone<input name="phone" type="tel"></label><label>Equipment / need<input name="equipment"></label><label>Source<select name="source" class="fgSources"></select></label><label>Follow-up date<input name="due" type="date"></label><label>Status<select name="status"><option>New Lead</option><option>Contacted</option><option>Waiting for Response</option><option>Follow-Up Needed</option><option>Appointment Scheduled</option><option>Converted to Customer</option><option>Not Interested</option><option>No Response</option></select></label><label class="full-width">Notes<textarea name="notes"></textarea></label></div><div class="button-row"><button class="action-button">Save lead</button><button type="button" class="secondary-button" id="fgCancelLead">Clear</button></div></form><div class="table-wrap" id="fgLeads"></div></div>
+<div class="panel"><h2>Customer referral sources</h2><form id="fgSourceForm"><div class="form-grid"><label>Existing customer<select id="fgCustomer" required></select></label><label>Original referral source<select name="source" class="fgSources"></select></label></div><div class="button-row"><button class="action-button">Save source</button></div></form><p>Collections by assigned customer source (all payments during selected month, including repeat work).</p><div class="table-wrap" id="fgSourcesTable"></div></div>
+<div class="panel"><h2>Advertising expenses</h2><form id="fgExpenseForm"><div class="form-grid"><label>Date<input name="date" type="date" required></label><label>Channel<select name="source" class="fgSources"></select></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Description<input name="notes"></label></div><div class="button-row"><button class="action-button">Log expense</button></div></form><p>Marketing tracking only; this does not create an accounting expense or change profit totals.</p><div class="table-wrap" id="fgExpenses"></div></div>
+<div class="panel"><h2>Maintenance outreach candidates</h2><p>Customers with a completed repair at least 180 days ago and no currently open job. Review equipment history and permission to text before contacting. This is a suggested outreach list, not a manufacturer service interval.</p><div class="table-wrap" id="fgReminders"></div></div>
+</section>
+
+</main>
 
 </div>
 
@@ -4951,6 +4964,7 @@ const loadedViews =
 
 
 async function loadViewData(viewId) {
+  if (viewId === "growthView") { await fgLoad(); return; }
 
   if (viewId === "pricingReferenceView") {
     await loadPricingReference();
@@ -19117,6 +19131,37 @@ document.getElementById('rotaryImportFile').addEventListener('change',async e=>{
 });
 document.getElementById('rotaryOrderDate').value=today();
 renderSavedRotaryOrders();
+
+// FSER growth module — independent of existing repair workflows.
+let fgRows=[], fgCustomers=[], fgJobs=[], fgPayments=[], fgOwner=null, fgEdit=null, fgBusy=false;
+const fgChannels=['Unknown','Facebook groups','Facebook personal page','Facebook business page','Facebook ads','Google','Yard signs','Business cards','Referral','Other'];
+const fgTaskNames=['Monday: prepare Tuesday advertisements','Tuesday: post in eligible Facebook groups','Wednesday: follow up with leads','Thursday: share a completed repair','Friday: post weekend availability','Saturday: take repair photos / videos','Sunday: review growth numbers'];
+const fgDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fgToday=()=>fgDate(new Date());
+const fgWeek=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return fgDate(d);};
+const fgEsc=escapeHtml;
+const fgFind=(kind,key)=>fgRows.find(r=>r.kind===kind&&r.record_key===String(key));
+function fgMsg(s,bad=false){$('fgMessage').textContent=s;$('fgMessage').className='message '+(bad?'error':'success');}
+async function fgFetch(table,columns,order){let all=[];for(let start=0;;start+=500){const {data,error}=await db.from(table).select(columns).order(order,{ascending:true}).range(start,start+499);if(error)throw error;all.push(...data);if(data.length<500)return all;}}
+async function fgLoad(){if(fgBusy)return;fgBusy=true;fgMsg('Loading growth records…');try{const {data,error}=await db.auth.getUser();if(error||!data.user)throw error||new Error('Sign in again.');fgOwner=data.user.id;[fgRows,fgCustomers,fgJobs,fgPayments]=await Promise.all([fgFetch('fser_growth_records','*','id'),fgFetch('customers','*','id'),fgFetch('repair_jobs','*,equipment(equipment_type,brand,model)','id'),fgFetch('payments','id,customer_id,payment_date,amount','id')]);fgRender();fgMsg('Growth records loaded.');}catch(e){fgMsg('Unable to load growth records: '+e.message,true);}finally{fgBusy=false;}}
+async function fgSave(kind,key,payload){if(!fgOwner||fgBusy)return false;fgBusy=true;try{const {data,error}=await db.from('fser_growth_records').upsert({owner_id:fgOwner,kind,record_key:String(key),payload},{onConflict:'owner_id,kind,record_key'}).select().single();if(error)throw error;fgRows=fgRows.filter(r=>r.id!==data.id);fgRows.push(data);fgRender();fgMsg('Saved.');return true;}catch(e){fgMsg(e.message,true);return false;}finally{fgBusy=false;}}
+async function fgDelete(id){if(fgBusy||!confirm('Remove this growth record?'))return;fgBusy=true;try{const {data,error}=await db.from('fser_growth_records').delete().eq('id',id).select('id').single();if(error)throw error;fgRows=fgRows.filter(r=>r.id!==data.id);fgRender();fgMsg('Removed.');}catch(e){fgMsg(e.message,true);}finally{fgBusy=false;}}
+function fgTable(id,heads,rows){$(id).innerHTML=rows.length?`<table><thead><tr>${heads.map(h=>`<th>${fgEsc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p class="empty">No records.</p>';}
+const fgTd=(...values)=>'<tr>'+values.map(v=>`<td>${v}</td>`).join('')+'</tr>';
+const fgBtn=(action,id,label)=>`<button type="button" class="small-button" data-fg-action="${action}" data-fg-id="${fgEsc(id)}">${label}</button>`;
+function fgRender(){const m=$('fgMonth').value||fgToday().slice(0,7),y=m.slice(0,4),w=fgWeek();const monthPay=fgPayments.filter(p=>String(p.payment_date||'').startsWith(m)),yearPay=fgPayments.filter(p=>String(p.payment_date||'').startsWith(y));const sum=arr=>arr.reduce((a,p)=>a+Number(p.amount||0),0);const goal=fgFind('goal',m)?.payload||{},yearGoal=fgFind('goal',y)?.payload||{};$('fgMonthly').value=goal.amount??4000;$('fgAnnual').value=yearGoal.amount??50000;const leads=fgRows.filter(r=>r.kind==='lead').sort((a,b)=>String(a.payload.due||'9999').localeCompare(b.payload.due||'9999'));const closed=['Converted to Customer','Not Interested','No Response'];const due=leads.filter(r=>r.payload.due&&r.payload.due<=fgToday()&&!closed.includes(r.payload.status));const expenses=fgRows.filter(r=>r.kind==='expense'&&String(r.payload.date).startsWith(m));const newCustomers=fgCustomers.filter(c=>String(c.created_at||'').startsWith(m));$('fgStats').innerHTML=[['Monthly collections',money(sum(monthPay))+' / '+money(goal.amount??4000)],['Annual collections',money(sum(yearPay))+' / '+money(yearGoal.amount??50000)],['New leads this month',leads.filter(r=>r.created_at.startsWith(m)).length],['New customers this month',newCustomers.length],['Follow-ups due',due.length],['Marketing spend',money(sum(expenses.map(r=>r.payload))) ]].map(([k,v])=>`<div class="stat-card"><span>${k}</span><strong style="font-size:22px">${v}</strong></div>`).join('');$('fgWeek').textContent='Week of '+w+' • resets automatically each Monday';$('fgTasks').innerHTML=fgTaskNames.map((t,i)=>`<label style="margin:12px 0"><input style="width:auto;min-height:0;margin-right:10px" type="checkbox" data-fg-task="${i}" ${fgFind('task',w+'-'+i)?.payload.done?'checked':''}>${fgEsc(t)}</label>`).join('');fgTable('fgLeads',['Name / phone','Equipment','Source','Status','Follow-up','Notes','Actions'],leads.map(r=>{const p=r.payload;return fgTd(fgEsc(p.name)+'<br>'+fgEsc(p.phone),fgEsc(p.equipment),fgEsc(p.source),fgEsc(p.status),fgEsc(p.due),fgEsc(p.notes),fgBtn('edit',r.id,'Edit')+' '+fgBtn('customer',r.id,'Open customer form')+' '+fgBtn('delete',r.id,'Remove'));}));const select=$('fgCustomer'),prev=select.value;select.innerHTML='<option value="">Choose customer</option>'+fgCustomers.map(c=>`<option value="${fgEsc(c.id)}">${fgEsc(customerName(c))} — ${fgEsc(c.phone)}</option>`).join('');select.value=prev;const bySource={};for(const c of fgCustomers){const s=fgFind('source',c.id)?.payload.source||'Unknown';bySource[s]??={count:0,total:0};if(newCustomers.includes(c))bySource[s].count++;}for(const p of monthPay){const s=fgFind('source',p.customer_id)?.payload.source||'Unknown';bySource[s]??={count:0,total:0};bySource[s].total+=Number(p.amount||0);}fgTable('fgSourcesTable',['Source','New customers','Collections'],Object.entries(bySource).map(([s,v])=>fgTd(fgEsc(s),v.count,money(v.total))));fgTable('fgExpenses',['Date','Channel','Amount','Description','Action'],expenses.map(r=>fgTd(fgEsc(r.payload.date),fgEsc(r.payload.source),money(r.payload.amount),fgEsc(r.payload.notes),fgBtn('delete',r.id,'Remove'))));const latest=new Map(),open=new Set();for(const j of fgJobs){const k=String(j.customer_id);if(isOpenRepairJob(j))open.add(k);if(j.status==='Completed'){const date=String(j.date_completed||j.date_received||j.created_at||'').slice(0,10);if(date&&(!latest.has(k)||latest.get(k).date<date))latest.set(k,{date,j});}}const cutoff=new Date();cutoff.setDate(cutoff.getDate()-180);fgTable('fgReminders',['Customer','Equipment','Last repair date','Last outreach','Actions'],fgCustomers.filter(c=>{const k=String(c.id),l=latest.get(k);return l&&l.date<=fgDate(cutoff)&&!open.has(k);}).map(c=>{const l=latest.get(String(c.id)),last=fgFind('reminder',c.id)?.payload.date||'';const phone=String(c.phone||'').replace(/[^\d+]/g,'');const sms='sms:'+phone+'?body='+encodeURIComponent('Hey, this is Jonathan with Flores’ Small Engine Repair. If your equipment is due for maintenance, feel free to reach out to get on the schedule.');return fgTd(fgEsc(customerName(c)),fgEsc(jobEquipment(l.j)),fgEsc(l.date),fgEsc(last), (phone?`<a class="small-button" href="${fgEsc(sms)}">Draft text</a> `:'')+fgBtn('reminder',c.id,'Mark contacted'));}));}
+function fgForm(form){return Object.fromEntries(new FormData(form));}
+$('fgMonth').value=fgToday().slice(0,7);$('fgExpenseForm').elements.date.value=fgToday();document.querySelectorAll('.fgSources').forEach(el=>el.innerHTML=fgChannels.map(s=>`<option>${fgEsc(s)}</option>`).join(''));
+$('fgMonth').addEventListener('change',fgRender);$('fgRefresh').addEventListener('click',fgLoad);
+$('fgSaveGoal').addEventListener('click',async()=>{const m=$('fgMonth').value,a=Number($('fgAnnual').value),b=Number($('fgMonthly').value);if(!m||!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0)return fgMsg('Enter valid goals.',true);if(await fgSave('goal',m,{amount:b}))await fgSave('goal',m.slice(0,4),{amount:a});});
+$('fgLeadForm').addEventListener('submit',async e=>{e.preventDefault();const p=fgForm(e.target);if(!p.name.trim())return;if(await fgSave('lead',fgEdit||crypto.randomUUID(),p)){fgEdit=null;e.target.reset();}});
+$('fgCancelLead').addEventListener('click',()=>{fgEdit=null;$('fgLeadForm').reset();});
+$('fgSourceForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('fgCustomer').value;if(id)await fgSave('source',id,{source:e.target.elements.source.value});});
+$('fgCustomer').addEventListener('change',()=>{$('fgSourceForm').elements.source.value=fgFind('source',$('fgCustomer').value)?.payload.source||'Unknown';});
+$('fgExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const p=fgForm(e.target);p.amount=Number(p.amount);if(p.amount>0&&await fgSave('expense',crypto.randomUUID(),p)){e.target.reset();e.target.elements.date.value=fgToday();}});
+$('growthView').addEventListener('change',async e=>{if(e.target.dataset.fgTask!==undefined){const checked=e.target.checked;if(!await fgSave('task',fgWeek()+'-'+e.target.dataset.fgTask,{done:checked}))e.target.checked=!checked;}});
+$('growthView').addEventListener('click',async e=>{const b=e.target.closest('[data-fg-action]');if(!b)return;const id=b.dataset.fgId,action=b.dataset.fgAction,r=fgRows.find(x=>x.id===id);if(action==='delete')return fgDelete(id);if(action==='reminder')return fgSave('reminder',id,{date:fgToday()});if(!r)return;if(action==='edit'){fgEdit=r.record_key;Object.entries(r.payload).forEach(([k,v])=>{if($('fgLeadForm').elements[k])$('fgLeadForm').elements[k].value=v;});$('fgLeadForm').scrollIntoView();}if(action==='customer'){if(customerEdit||$('customerSaveButton').disabled){fgMsg('Finish the current customer edit first.',true);return;}const p=r.payload;document.querySelector('[data-view="customersView"]').click();resetCustomerForm();const parts=p.name.trim().split(/\s+/);$('customerFirstName').value=parts.shift()||'';if(customerFormFields.last_name)$(customerFormFields.last_name).value=parts.join(' ');if(customerFormFields.phone)$(customerFormFields.phone).value=p.phone||'';showCustomerMessage('Review for duplicates before saving. Then return to Growth to mark this lead converted and assign its source.');$('customerFormTitle').scrollIntoView();}});
+
 </script>
 
 
