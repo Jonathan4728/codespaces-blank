@@ -2025,6 +2025,21 @@
 
 </style>
 
+<style>
+.invoice-print {font-family:Arial,sans-serif;color:#171717;background:white;padding:24px;}
+.invoice-print-header {border-bottom:4px solid #df1f26;gap:20px;padding-bottom:14px;}
+.invoice-print-title h1 {font-size:32px;letter-spacing:2px;margin:0 0 8px;color:#141414;}
+.invoice-print-title strong {color:#b51c24;}
+.invoice-print .invoice-meta {background:#f4f4f4;border-left:3px solid #df1f26;padding:12px;}
+.invoice-print table th {background:#171717;color:white;}
+.invoice-print tbody tr:nth-child(even) {background:#f5f5f5;}
+.invoice-print .invoice-summary .invoice-balance {background:#fbeaec;border-top:3px solid #df1f26;color:#97151c;}
+.invoice-print .document-terms {background:white;border:0;border-top:1px solid #bbb;padding:10px 0;}
+.invoice-print .document-terms li {margin:3px 0;}
+@media print {.invoice-print{padding:0;font-size:10px}.invoice-print-title h1{font-size:25px}.invoice-print .invoice-meta{padding:8px}.invoice-print .document-terms{font-size:9px;break-inside:auto}.invoice-print .document-terms li{break-inside:avoid}.invoice-print th,.invoice-print td{padding:6px 5px}}
+</style><style>
+.fser-nav-group{margin:8px 0 14px;border-bottom:1px solid #292929;padding-bottom:8px}.fser-nav-group>summary{cursor:pointer;color:#aaa;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;padding:10px 4px}.fser-nav-group[open]>summary{color:#eee}.fser-quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.fser-quick-actions button{width:auto!important;flex:1 1 120px}.fser-fold>summary{cursor:pointer;font-weight:800;font-size:17px;padding:4px 0}.fser-fold[open]>summary{margin-bottom:16px}.fser-fold:not([open]){padding-top:14px;padding-bottom:14px}#dashboardView:not(.mobile-dashboard-expanded) .dashboard-mobile-secondary,#dashboardView:not(.mobile-dashboard-expanded) .dashboard-mobile-extra{display:none!important}#dashboardView .mobile-dashboard-toggle{display:flex!important;align-items:center;justify-content:space-between;width:100%;padding:12px 16px;margin:0 0 16px;background:#151515;color:#ddd;border:1px solid #363636;border-radius:7px;font-weight:700}#dashboardView .mobile-dashboard-toggle strong{color:var(--red);font-size:20px}#dashboardView .stats-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#dashboardView .stat-card{padding:16px}#dashboardView .stat-card strong{font-size:26px}@media(max-width:600px){#dashboardView .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardView .stat-card strong{font-size:20px}}
+</style>
 </head>
 
 
@@ -2102,115 +2117,78 @@
 
     </div>
 
-    <button
+<details class="fser-nav-group" open><summary>Daily work</summary>
+<button
       class="nav-tab active"
       data-view="dashboardView"
-    >
-      Dashboard
-    </button>
-
-    <button
+    >Overview</button>
+<button
       class="nav-tab"
       data-view="requestsView"
-    >
-      Requests
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="customersView"
-    >
-      Customers
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="itemsView"
-    >
-      Items
-    </button>
-
-    <button class="nav-tab" data-view="growthView">Marketing &amp; Growth</button>
-    <button class="nav-tab" data-view="rotaryView">Rotary</button>
-    <button class="nav-tab" data-view="pricingReferenceView">Pricing Reference</button>
-
-    <button
-      class="nav-tab"
-      data-view="inventoryView"
-    >
-      Inventory
-    </button>
-
-    <button
+    >Service Requests</button>
+<button
       class="nav-tab"
       data-view="jobsView"
-    >
-      Repair Jobs
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="completedJobsView"
-    >
-      Completed Jobs
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="estimatesView"
-    >
-      Estimates
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="invoicesView"
-    >
-      Invoices
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="fserAiView"
-    >
-      🔎 Parts Finder
-    </button>
-
-    <button
-      class="nav-tab"
-      data-view="timeClockView"
-    >
-      Time Clock
-    </button>
-
-    <button
+    >Repair Jobs</button>
+<button
       class="nav-tab"
       data-view="scheduleView"
-    >
-      Schedule
-    </button>
-
-    <button
+    >Schedule</button>
+<button
+      class="nav-tab"
+      data-view="customersView"
+    >Customers</button>
+</details>
+<details class="fser-nav-group" open><summary>Billing</summary>
+<button
+      class="nav-tab"
+      data-view="estimatesView"
+    >Estimates / Quotes</button>
+<button
+      class="nav-tab"
+      data-view="invoicesView"
+    >Invoices</button>
+<button
       class="nav-tab"
       data-view="paymentsView"
-    >
-      Payments
-    </button>
-
-    <button
+    >Payments</button>
+</details>
+<details class="fser-nav-group" ><summary>Shop tools</summary>
+<button
+      class="nav-tab"
+      data-view="itemsView"
+    >Items &amp; Prices</button>
+<button
+      class="nav-tab"
+      data-view="timeClockView"
+    >Time Clock</button>
+<button
+      class="nav-tab"
+      data-view="inventoryView"
+    >Inventory</button>
+<button
+      class="nav-tab"
+      data-view="completedJobsView"
+    >Completed Jobs</button>
+</details>
+<details class="fser-nav-group" ><summary>Business &amp; reports</summary>
+<button class="nav-tab" data-view="commandView">Reports &amp; Customer Files</button>
+<button class="nav-tab" data-view="growthView">Marketing &amp; Growth</button>
+<button
       class="nav-tab"
       data-view="expensesView"
-    >
-      Expenses
-    </button>
-
-    <button
+    >Expenses</button>
+<button
       class="nav-tab"
       data-view="mileageView"
-    >
-      Mileage Log
-    </button>
-
+    >Mileage Log</button>
+<button class="nav-tab" data-view="pricingReferenceView">Pricing Reference</button>
+<button
+      class="nav-tab"
+      data-view="fserAiView"
+    >Parts Finder</button>
+<button class="nav-tab" data-view="rotaryView">Rotary Orders</button>
+</details>
   </aside>
 
   <div
@@ -2237,83 +2215,91 @@
       </h1>
 
 
+<div class="fser-quick-actions" aria-label="Quick navigation"><button class="action-button" data-fser-jump="jobsView">Repair jobs</button><button class="secondary-button" data-fser-jump="requestsView">Requests</button><button class="secondary-button" data-fser-jump="estimatesView">Quotes</button><button class="secondary-button" data-fser-jump="invoicesView">Invoices</button><button class="secondary-button" data-fser-jump="scheduleView">Schedule</button></div>
       <div class="stats-grid">
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Customers</span>
           <strong id="customerCount">0</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-primary">
+        <div class="stat-card dashboard-mobile-primary">
           <span>New Requests</span>
           <strong id="requestCount">0</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-primary">
+        <div class="stat-card dashboard-mobile-primary">
           <span>Open Jobs</span>
           <strong id="openJobCount">0</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Invoices</span>
           <strong id="invoiceCount">0</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-primary">
+        <div class="stat-card dashboard-mobile-primary">
           <span>Balance Due</span>
           <strong id="balanceDue">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-primary">
+        <div class="stat-card dashboard-mobile-primary">
           <span>Made This Month</span>
           <strong id="monthRevenue">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-primary">
           <span>Made This Year</span>
           <strong id="yearRevenue">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Estimated Profit This Month</span>
           <strong id="monthProfit">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Estimated Profit This Year</span>
           <strong id="yearProfit">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Expenses This Month</span>
           <strong id="monthExpenses">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Expenses This Year</span>
           <strong id="yearExpenses">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Business Miles This Year</span>
           <strong id="yearBusinessMiles">0.0 mi</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Mileage Deduction This Year</span>
           <strong id="yearMileageDeduction">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-primary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Net Profit This Month</span>
           <strong id="monthNetProfit">$0.00</strong>
         </div>
 
-        <div class="stat-card" dashboard-mobile-secondary">
+        <div class="stat-card dashboard-mobile-secondary">
           <span>Net Profit This Year</span>
           <strong id="yearNetProfit">$0.00</strong>
         </div>
 
+      </div>
+
+      <div class="panel">
+        <h2>Needs Attention</h2>
+        <p style="margin-top:-7px;color:#999;">Automatic follow-ups for quotes, parts payments, pickup, invoices, reviews, and warranty returns.</p>
+        <div id="dashboardAlerts" class="detail-grid"></div>
+        <div id="dashboardAlertList" class="table-wrap" style="margin-top:16px;"></div>
       </div>
 
       <div class="panel dashboard-upcoming-appointments">
@@ -2391,12 +2377,6 @@
 
       </div>
 
-      <div class="panel">
-        <h2>Needs Attention</h2>
-        <p style="margin-top:-7px;color:#999;">Automatic follow-ups for quotes, parts payments, pickup, invoices, reviews, and warranty returns.</p>
-        <div id="dashboardAlerts" class="detail-grid"></div>
-        <div id="dashboardAlertList" class="table-wrap" style="margin-top:16px;"></div>
-      </div>
 
     </section>
 
@@ -3034,9 +3014,9 @@
       </h1>
 
 
-      <div class="panel">
+      <details class="panel fser-fold" id="fccQuote"><summary>Optional: Smart Quote Calculator</summary><p>Estimate labor, markup and fees. Review before adding to the current quote. Tax is calculated by your existing estimate editor.</p><form id="fccQuoteForm"><div class="form-grid three"><label>Labor hours<input name="hours" type="number" min="0" step="0.25" value="1" required></label><label>Hourly rate ($)<input name="rate" type="number" min="0" step="0.01" value="70" required></label><label>Parts cost ($)<input name="cost" type="number" min="0" step="0.01" value="0" required></label><label>Parts markup (%)<input name="markup" type="number" min="0" step="1" value="30" required></label><label>Mobile travel<select name="travel"><option value="0">No</option><option value="30">Yes — $30</option></select></label><label>Rush service<select name="rush"><option value="0">No</option><option value="70">Yes — $70</option></select></label><label class="full-width">Parts description<input name="part" placeholder="Replacement parts"></label></div><div class="detail-grid" id="fccQuoteTotals" style="margin-top:15px"></div><div class="button-row"><button class="action-button" type="submit">Add charges to estimate</button></div></form></details><div class="panel">
 
-        <h2>Create Estimate</h2>
+        <h2>Create Estimate</h2><p>Choose a customer and add your service or parts line items. The optional calculator above can help with pricing.</p>
 
 
         <form id="estimateForm">
@@ -4279,13 +4259,14 @@
 <p>Track leads, Tuesday advertising, customer referrals and repeat service.</p>
 <div class="panel"><div class="form-grid three"><label>Reporting month<input id="fgMonth" type="month"></label><label>Monthly collections goal<input id="fgMonthly" type="number" min="0" step="1"></label><label>Annual collections goal<input id="fgAnnual" type="number" min="0" step="1"></label></div><div class="button-row"><button class="action-button" id="fgSaveGoal">Save goals</button><button class="secondary-button" id="fgRefresh">Refresh data</button></div><p id="fgMessage" role="status" class="message"></p></div>
 <div class="stats-grid" id="fgStats"></div>
-<div class="panel"><h2>Weekly marketing checklist</h2><p id="fgWeek"></p><div id="fgTasks"></div></div>
+<details class="panel fser-fold"><summary>Weekly marketing checklist</summary><p id="fgWeek"></p><div id="fgTasks"></div></details>
 <div class="panel"><h2>Lead tracker</h2><form id="fgLeadForm"><div class="form-grid"><label>Name<input name="name" required></label><label>Phone<input name="phone" type="tel"></label><label>Equipment / need<input name="equipment"></label><label>Source<select name="source" class="fgSources"></select></label><label>Follow-up date<input name="due" type="date"></label><label>Status<select name="status"><option>New Lead</option><option>Contacted</option><option>Waiting for Response</option><option>Follow-Up Needed</option><option>Appointment Scheduled</option><option>Converted to Customer</option><option>Not Interested</option><option>No Response</option></select></label><label class="full-width">Notes<textarea name="notes"></textarea></label></div><div class="button-row"><button class="action-button">Save lead</button><button type="button" class="secondary-button" id="fgCancelLead">Clear</button></div></form><div class="table-wrap" id="fgLeads"></div></div>
-<div class="panel"><h2>Customer referral sources</h2><form id="fgSourceForm"><div class="form-grid"><label>Existing customer<select id="fgCustomer" required></select></label><label>Original referral source<select name="source" class="fgSources"></select></label></div><div class="button-row"><button class="action-button">Save source</button></div></form><p>Collections by assigned customer source (all payments during selected month, including repeat work).</p><div class="table-wrap" id="fgSourcesTable"></div></div>
-<div class="panel"><h2>Advertising expenses</h2><form id="fgExpenseForm"><div class="form-grid"><label>Date<input name="date" type="date" required></label><label>Channel<select name="source" class="fgSources"></select></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Description<input name="notes"></label></div><div class="button-row"><button class="action-button">Log expense</button></div></form><p>Marketing tracking only; this does not create an accounting expense or change profit totals.</p><div class="table-wrap" id="fgExpenses"></div></div>
-<div class="panel"><h2>Maintenance outreach candidates</h2><p>Customers with a completed repair at least 180 days ago and no currently open job. Review equipment history and permission to text before contacting. This is a suggested outreach list, not a manufacturer service interval.</p><div class="table-wrap" id="fgReminders"></div></div>
+<details class="panel fser-fold"><summary>Customer referral sources</summary><form id="fgSourceForm"><div class="form-grid"><label>Existing customer<select id="fgCustomer" required></select></label><label>Original referral source<select name="source" class="fgSources"></select></label></div><div class="button-row"><button class="action-button">Save source</button></div></form><p>Collections by assigned customer source (all payments during selected month, including repeat work).</p><div class="table-wrap" id="fgSourcesTable"></div></details>
+<details class="panel fser-fold"><summary>Advertising expenses</summary><form id="fgExpenseForm"><div class="form-grid"><label>Date<input name="date" type="date" required></label><label>Channel<select name="source" class="fgSources"></select></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Description<input name="notes"></label></div><div class="button-row"><button class="action-button">Log expense</button></div></form><p>Marketing tracking only; this does not create an accounting expense or change profit totals.</p><div class="table-wrap" id="fgExpenses"></div></details>
+<details class="panel fser-fold"><summary>Maintenance outreach candidates</summary><p>Customers with a completed repair at least 180 days ago and no currently open job. Review equipment history and permission to text before contacting. This is a suggested outreach list, not a manufacturer service interval.</p><div class="table-wrap" id="fgReminders"></div></details>
 </section>
 
+<section id="commandView" class="view"><h1 class="page-title">Reports &amp; Customer Files</h1><div class="panel"><div class="panel-header"><h2>Business performance</h2><button id="fccRefresh" class="secondary-button">Refresh</button></div><div id="fccMessage" class="message"></div><div id="fccStats" class="stats-grid"></div><p>Collections use recorded payments. Contribution uses invoiced subtotal less recorded parts costs; excludes overhead, owner labor and taxes. Missing cost or time records can overstate results.</p></div><details class="panel fser-fold"><summary>Job profitability</summary><div id="fccProfit" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Equipment service history</summary><label>Search equipment or customer<input id="fccSearch" placeholder="Customer, model or serial number"></label><div id="fccEquipment" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Customer paper files</summary><label>Choose customer<select id="fccCustomer"></select></label><div class="button-row"><button id="fccFolder" class="action-button">Print folder cover sheet</button></div><p>File signed estimates, invoices, payments and repair notes by customer portal number. Keep paper files secured.</p></details></section>
 </main>
 
 </div>
@@ -4849,26 +4830,8 @@ function escapeHtml(value) {
 
 }
 
-function documentTermsHtml() {
-
-  return `
-    <div class="document-terms">
-      <strong>Terms &amp; Conditions</strong>
-      <ul>
-        <li>Approval of an estimate authorizes Flores Small Engine Repair to perform the work listed.</li>
-        <li>If parts are needed, all parts must be paid for upfront before they are ordered. Parts will not be ordered until payment is received.</li>
-        <li>Estimates may change if additional problems are discovered. Additional work will be discussed and approved before proceeding.</li>
-        <li>Payment is due in full upon completion and is required before equipment is released or picked up.</li>
-        <li><strong>CHECKS ARE NOT ACCEPTED.</strong> Payment must be made using an accepted payment method.</li>
-        <li>Labor performed by Flores Small Engine Repair is guaranteed for 30 days from completion. Manufacturer warranties apply to parts when available.</li>
-        <li>Warranty does not cover misuse, neglect, abuse, unrelated failures, or damage occurring after the completed repair.</li>
-        <li>Equipment not picked up within 30 days of completion may be subject to storage fees and applicable abandoned-equipment procedures.</li>
-      </ul>
-    </div>
-  `;
-
-}
-
+const fserDocumentTerms = ["Approval authorizes only the listed work. Additional repairs require customer approval before proceeding.", "Parts must be paid in full before ordering. Parts, materials, applicable tax and mobile travel are charged separately unless included in the approved estimate.", "Estimates are based on the known condition of the equipment. Pricing may change if additional faults are discovered; revised charges require approval.", "Payment is due upon completion and before equipment is released. Checks are not accepted.", "Labor is warranted for 30 days from completion. Manufacturer parts warranties apply when available. Misuse, neglect, unrelated faults and subsequent damage are excluded from the labor warranty.", "Equipment not collected within 30 days of completion may be subject to storage fees and applicable abandoned-equipment procedures, subject to required notice and law."];
+function documentTermsHtml() { return `<div class="document-terms"><strong>Service Terms &amp; Conditions</strong><ul>${fserDocumentTerms.map(t=>`<li>${escapeHtml(t)}</li>`).join("")}</ul></div>`; }
 
  function makeNumber(prefix) {
 
@@ -4966,6 +4929,7 @@ const loadedViews =
 
 
 async function loadViewData(viewId) {
+  if(viewId === "commandView") { await fccLoad(); return; }
   if (viewId === "growthView") { await fgLoad(); return; }
 
   if (viewId === "pricingReferenceView") {
@@ -15343,12 +15307,7 @@ function buildEstimatePdf(
     "normal"
   );
 
-  const terms = [
-    "Approval authorizes the work listed. Additional work will be discussed before proceeding.",
-    "If parts are needed, all parts must be paid for upfront before they are ordered. Parts will not be ordered until payment is received.",
-    "The remaining balance is due upon completion and before the equipment is released.",
-    "Labor is guaranteed for 30 days. Manufacturer parts warranties apply when available."
-  ];
+  const terms = fserDocumentTerms;
 
   terms.forEach(term => {
 
@@ -15358,14 +15317,9 @@ function buildEstimatePdf(
         pageWidth - (margin * 2)
       );
 
-    doc.text(
-      lines,
-      margin,
-      y
-    );
-
-    y +=
-      (lines.length * 11) + 3;
+    if (y + lines.length * 11 + 3 > pageHeight - 42) { doc.addPage(); addHeader(); }
+    doc.text(lines, margin, y);
+    y += (lines.length * 11) + 3;
 
   });
 
@@ -19108,10 +19062,30 @@ $('fgExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const 
 $('growthView').addEventListener('change',async e=>{if(e.target.dataset.fgTask!==undefined){const checked=e.target.checked;if(!await fgSave('task',fgWeek()+'-'+e.target.dataset.fgTask,{done:checked}))e.target.checked=!checked;}});
 $('growthView').addEventListener('click',async e=>{const b=e.target.closest('[data-fg-action]');if(!b)return;const id=b.dataset.fgId,action=b.dataset.fgAction,r=fgRows.find(x=>x.id===id);if(action==='delete')return fgDelete(id);if(action==='reminder')return fgSave('reminder',id,{date:fgToday()});if(!r)return;if(action==='edit'){fgEdit=r.record_key;Object.entries(r.payload).forEach(([k,v])=>{if($('fgLeadForm').elements[k])$('fgLeadForm').elements[k].value=v;});$('fgLeadForm').scrollIntoView();}if(action==='customer'){if(customerEdit||$('customerSaveButton').disabled){fgMsg('Finish the current customer edit first.',true);return;}const p=r.payload;document.querySelector('[data-view="customersView"]').click();resetCustomerForm();const parts=p.name.trim().split(/\s+/);$('customerFirstName').value=parts.shift()||'';if(customerFormFields.last_name)$(customerFormFields.last_name).value=parts.join(' ');if(customerFormFields.phone)$(customerFormFields.phone).value=p.phone||'';showCustomerMessage('Review for duplicates before saving. Then return to Growth to mark this lead converted and assign its source.');$('customerFormTitle').scrollIntoView();}});
 
+
+const fccEsc=v=>escapeHtml(String(v??''));
+const fccNum=v=>Number(v)||0;
+function fccAddEstimateCharge(name,desc,qty,price,type){addLine('estimate');const rows=$('estimateLines').querySelectorAll('.line-item'),row=rows[rows.length-1];row.querySelector('.estimate-item-name').value=name;row.querySelector('.estimate-item-description').value=desc;row.querySelector('.estimate-item-qty').value=qty;row.querySelector('.estimate-item-price').value=Number(price).toFixed(2);row.querySelector('.estimate-item-type').value=type;}
+function fccQuoteValues(){const f=$('fccQuoteForm');return Object.fromEntries(new FormData(f));}
+function fccQuoteRender(){const p=fccQuoteValues(),labor=fccNum(p.hours)*fccNum(p.rate),parts=Math.round(fccNum(p.cost)*(1+fccNum(p.markup)/100)*100)/100,total=labor+parts+fccNum(p.travel)+fccNum(p.rush);$('fccQuoteTotals').innerHTML=[['Labor',money(labor)],['Parts selling price',money(parts)],['Parts markup dollars',money(parts-fccNum(p.cost))],['Quote before tax',money(total)]].map(([k,v])=>`<div class="detail-box"><span>${k}</span><strong>${v}</strong></div>`).join('')+(fccNum(p.rate)<70?'<p class="error">Labor rate below $70 target.</p>':'');}
+$('fccQuoteForm').addEventListener('input',fccQuoteRender);
+$('fccQuoteForm').addEventListener('submit',e=>{e.preventDefault();const p=fccQuoteValues();if(!confirm('Add these charges to the current estimate? Existing lines are kept.'))return; if(fccNum(p.hours)>0)fccAddEstimateCharge('Labor','General repair labor',fccNum(p.hours),fccNum(p.rate),'service');if(fccNum(p.cost)>0)fccAddEstimateCharge(p.part.trim()||'Parts / Materials','Replacement parts',1,Math.round(fccNum(p.cost)*(1+fccNum(p.markup)/100)*100)/100,'part');if(fccNum(p.travel))fccAddEstimateCharge('Travel Fee','Mobile service travel',1,30,'service');if(fccNum(p.rush))fccAddEstimateCharge('Rush Service Fee','Priority repair scheduling',1,70,'service');calculateDocument('estimate');$('estimateLines').scrollIntoView({behavior:'smooth'});});fccQuoteRender();
+let fccData={};
+function fccTable(id,heads,rows){$(id).innerHTML=rows.length?`<table><thead><tr>${heads.map(h=>`<th>${fccEsc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${fccEsc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="empty">No records found.</p>';}
+async function fccLoad(){ $('fccMessage').textContent='Loading business records…';try{const queries={jobs:db.from('repair_jobs').select('*,customers(first_name,last_name,portal_number),equipment(equipment_type,brand,model,serial_number)'),parts:db.from('job_parts').select('repair_job_id,quantity,cost_each'),invoices:db.from('invoices').select('*'),payments:db.from('payments').select('*'),estimates:db.from('estimates').select('*'),customers:db.from('customers').select('id,first_name,last_name,portal_number'),time:db.from('time_entries').select('*')};const entries=await Promise.all(Object.entries(queries).map(async ([k,q])=>[k,await q]));for(const [k,r] of entries){if(r.error)throw new Error(k+': '+r.error.message);fccData[k]=r.data||[];}fccRender();$('fccMessage').textContent='Loaded. Results reflect recorded data; large tables may be limited by API row limits.';}catch(e){$('fccMessage').textContent=e.message;}}
+function fccRender(){const d=fccData;if(!d.jobs)return;const year=new Date().getFullYear().toString(),sum=(a,f)=>a.reduce((n,r)=>n+fccNum(f(r)),0),pay=d.payments.filter(p=>String(p.payment_date||'').startsWith(year)),unpaid=d.invoices.filter(i=>fccNum(i.balance_due)>0),sent=d.estimates.filter(e=>e.status==='Sent');$('fccStats').innerHTML=[['Year collections',money(sum(pay,p=>p.amount))],['Outstanding invoices',money(sum(unpaid,i=>i.balance_due))],['Awaiting quote approval',sent.length],['Open jobs',d.jobs.filter(isOpenRepairJob).length],['Customers',d.customers.length],['Recorded jobs',d.jobs.length]].map(([k,v])=>`<div class="stat-card"><span>${k}</span><strong>${v}</strong></div>`).join('');fccTable('fccProfit',['Job','Customer','Invoiced before tax','Recorded parts cost','Contribution','Clock hours','Contribution / hr'],d.jobs.filter(j=>d.invoices.some(i=>Number(i.repair_job_id)===Number(j.id))).map(j=>{const inv=d.invoices.filter(i=>Number(i.repair_job_id)===Number(j.id)&&!['Draft','Void','Cancelled'].includes(i.status)),rev=sum(inv,i=>i.subtotal),cost=sum(d.parts.filter(p=>Number(p.repair_job_id)===Number(j.id)),p=>fccNum(p.quantity)*fccNum(p.cost_each)),hrs=sum(d.time.filter(t=>Number(t.repair_job_id)===Number(j.id)&&t.ended_at),t=>Math.max(0,(Date.parse(t.ended_at)-Date.parse(t.started_at))/3600000));return[j.job_number,customerName(j.customers),money(rev),money(cost),money(rev-cost),hrs?hrs.toFixed(2):'Not recorded',hrs?money((rev-cost)/hrs):'—'];}));$('fccCustomer').innerHTML='<option value="">Choose customer</option>'+d.customers.map(c=>`<option value="${fccEsc(c.id)}">${fccEsc(customerName(c))} • ${fccEsc(c.portal_number)}</option>`).join('');fccEquipmentRender();}
+function fccEquipmentRender(){if(!fccData.jobs)return;const q=$('fccSearch').value.toLowerCase();fccTable('fccEquipment',['Customer','Equipment','Serial','Job','Status','Completed'],fccData.jobs.filter(j=>[customerName(j.customers),jobEquipment(j),j.equipment?.serial_number].join(' ').toLowerCase().includes(q)).map(j=>[customerName(j.customers),jobEquipment(j),j.equipment?.serial_number||'',j.job_number,j.status,j.date_completed||'']));}
+$('fccSearch').addEventListener('input',fccEquipmentRender);$('fccRefresh').addEventListener('click',fccLoad);
+$('fccFolder').addEventListener('click',()=>{const c=fccData.customers?.find(c=>String(c.id)===$('fccCustomer').value);if(!c)return alert('Choose a customer.');$('printArea').innerHTML=`<div class="invoice-print"><div class="invoice-print-header"><div><img src="logo.png" alt="FSER"><h2>Flores Small Engine Repair</h2></div><div class="invoice-print-title"><h1>CUSTOMER FILE</h1></div></div><h2>${fccEsc(customerName(c))}</h2><h3>Customer number: ${fccEsc(c.portal_number)}</h3><p>Confidential — internal business record</p><h3>File contents</h3><p>□ Approved estimates / authorization</p><p>□ Repair tickets and equipment details</p><p>□ Parts receipts and warranty documents</p><p>□ Final invoices and payment receipts</p><p>□ Follow-up or warranty notes</p><h3>Equipment / notes</h3><p>________________________________________________________</p><p>________________________________________________________</p></div>`;window.print();});
 </script>
 
 
 
 
+<script>
+document.addEventListener('click',e=>{const jump=e.target.closest('[data-fser-jump]');if(jump){const tab=document.querySelector('.nav-tab[data-view="'+jump.dataset.fserJump+'"]');if(tab){tab.closest('details').open=true;tab.click();}}const tab=e.target.closest('.nav-tab');if(tab){const group=tab.closest('details');if(group)group.open=true;window.scrollTo(0,0);}});
+// Open collapsed panels when a workflow navigates to a focused control.
+document.addEventListener('focusin',e=>{const details=e.target.closest('details.fser-fold');if(details)details.open=true;});
+</script>
 </body>
 </html><!-- force admin redeploy -->
