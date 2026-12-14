@@ -2297,7 +2297,7 @@
         <h2>Needs Attention</h2>
         <p style="margin-top:-7px;color:#999;">Automatic follow-ups for quotes, parts payments, pickup, invoices, reviews, and warranty returns.</p>
         <div id="dashboardAlerts" class="detail-grid"></div>
-        <div id="dashboardAlertList" class="table-wrap" style="margin-top:16px;"></div>
+        <div id="fsaDashboard" style="margin-top:16px"></div><div id="dashboardAlertList" class="table-wrap" style="margin-top:16px;"></div>
       </div>
 
       <div class="panel dashboard-upcoming-appointments">
@@ -4265,7 +4265,7 @@
 <details class="panel fser-fold"><summary>Maintenance outreach candidates</summary><p>Customers with a completed repair at least 180 days ago and no currently open job. Review equipment history and permission to text before contacting. This is a suggested outreach list, not a manufacturer service interval.</p><div class="table-wrap" id="fgReminders"></div></details>
 </section>
 
-<section id="commandView" class="view"><h1 class="page-title">Reports &amp; Customer Files</h1><div class="panel"><div class="panel-header"><h2>Business performance</h2><button id="fccRefresh" class="secondary-button">Refresh</button></div><div id="fccMessage" class="message"></div><div id="fccStats" class="stats-grid"></div><p>Collections use recorded payments. Contribution uses invoiced subtotal less recorded parts costs; excludes overhead, owner labor and taxes. Missing cost or time records can overstate results.</p></div><details class="panel fser-fold"><summary>Job profitability</summary><div id="fccProfit" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Equipment service history</summary><label>Search equipment or customer<input id="fccSearch" placeholder="Customer, model or serial number"></label><div id="fccEquipment" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Customer paper files (quick print)</summary><label>Choose customer<select id="fccCustomer"></select></label><div class="button-row"><button id="fccFolder" class="action-button">Print folder cover sheet</button></div><p>File signed estimates, invoices, payments and repair notes by customer portal number. Keep paper files secured.</p></details></section>
+<section id="commandView" class="view"><h1 class="page-title">Reports &amp; Customer Files</h1><div class="panel"><div class="panel-header"><h2>Business performance</h2><button id="fccRefresh" class="secondary-button">Refresh</button></div><div id="fccMessage" class="message"></div><div id="fccStats" class="stats-grid"></div><p>Collections use recorded payments. Contribution uses invoiced subtotal less recorded parts costs; excludes overhead, owner labor and taxes. Missing cost or time records can overstate results.</p></div><details class="panel fser-fold"><summary>Job profitability</summary><div id="fccProfit" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Equipment service history</summary><label>Search equipment or customer<input id="fccSearch" placeholder="Customer, model or serial number"></label><div id="fccEquipment" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Customer paper files (quick print)</summary><label>Choose customer<select id="fccCustomer"></select></label><div class="button-row"><button id="fccFolder" class="action-button">Print folder cover sheet</button></div><p>File signed estimates, invoices, payments and repair notes by customer portal number. Keep paper files secured.</p></details><details class="panel fser-fold"><summary>Monthly cash report</summary><p>Recorded invoice payments minus recorded expenses; not net profit. Estimate deposits are not included separately.</p><div id="fsaMonthly" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Pricing, job &amp; invoice change history</summary><div id="fsaAudit" class="table-wrap"></div></details></section>
 </main>
 
 </div>
@@ -4304,6 +4304,7 @@
     >
 
 
+    <details class="panel fser-fold" id="fsaJobPanel"><summary>Customer follow-up &amp; job aging</summary><div id="fsaJobAge"></div><div class="form-grid"><label>Waiting reason<select id="fsaReason"><option value="">None / active work</option><option>Waiting for customer</option><option>Waiting for parts</option><option>Waiting for pickup</option><option>Other</option></select></label><label>Waiting since<input type="date" id="fsaSince"></label><label>Ready for pickup since<input type="date" id="fsaReady"></label><label>Equipment in possession<select id="fsaCustody"><option value="">Unknown</option><option value="true">Yes</option><option value="false">No</option></select></label></div><button type="button" class="secondary-button" id="fsaSave">Save tracking</button><hr><div class="form-grid"><label>Contact method<select id="fsaMethod"><option>Text</option><option>Call</option><option>Email</option><option>In person</option></select></label><label>Next follow-up<input type="date" id="fsaNext"></label><label class="full-width">Contact notes<textarea id="fsaNotes"></textarea></label></div><div class="button-row"><button type="button" class="action-button" id="fsaLog">Log contact already made</button><button type="button" class="secondary-button" id="fsaCopy">Copy follow-up message</button></div><p id="fsaJobMsg" role="status"></p><div id="fsaHistory" class="table-wrap"></div></details>
     <div class="form-grid">
 
 
@@ -4928,7 +4929,7 @@ const loadedViews =
 
 
 async function loadViewData(viewId) {
-  if(viewId === "commandView") { await fccLoad(); return; }
+  if(viewId === "commandView") { await Promise.all([fccLoad(),fsaReports()]); return; }
   if (viewId === "growthView") { await fgLoad(); return; }
 
   if (viewId === "pricingReferenceView") {
@@ -6178,6 +6179,7 @@ async function calculateDashboardProfit() {
 
 
 async function loadDashboardAlerts() {
+  void fsaLoadDashboard();
   const now = Date.now();
   const twoDaysAgo = now - 2 * 86400000;
   const sevenDaysAgo = now - 7 * 86400000;
@@ -8734,6 +8736,7 @@ async function openJob(id) {
   $("jobModal")
     .classList
     .add("open");
+  void fsaLoadJob(id);
 
 }
 
@@ -19099,6 +19102,19 @@ $('customerHistoryContent').addEventListener('click',async e=>{
 document.addEventListener('click',e=>{const jump=e.target.closest('[data-fser-jump]');if(jump){const tab=document.querySelector('.nav-tab[data-view="'+jump.dataset.fserJump+'"]');if(tab){tab.closest('details').open=true;tab.click();}}const tab=e.target.closest('.nav-tab');if(tab){const group=tab.closest('details');if(group)group.open=true;window.scrollTo(0,0);}});
 // Open collapsed panels when a workflow navigates to a focused control.
 document.addEventListener('focusin',e=>{const details=e.target.closest('details.fser-fold');if(details)details.open=true;});
+
+const fsaEsc = v=>escapeHtml(String(v??''));
+function fsaTable(heads,rows){return rows.length?`<div class="table-wrap"><table><thead><tr>${heads.map(x=>`<th>${fsaEsc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${fsaEsc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="empty">No records.</p>';}
+async function fsaQuery(q){const {data,error}=await q;if(error)throw Error(error.message);return data||[];}
+const fsaToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+async function fsaLoadDashboard(){const n=$('fsaDashboard');try{const [a,b,c]=await Promise.all([fsaQuery(db.from('fser_job_attention').select('*').order('days_open',{ascending:false})),fsaQuery(db.from('fser_estimate_attention').select('*').gte('days_waiting',3)),fsaQuery(db.from('fser_maintenance_due').select('*'))]);const flagged=a.filter(j=>j.days_open>=7||j.days_waiting>=3||j.days_ready>=7||(j.next_followup&&j.next_followup<=fsaToday()));n.innerHTML=`<h3>Job aging &amp; follow-ups</h3>${flagged.map(j=>{const local=jobs.find(x=>Number(x.id)===Number(j.repair_job_id));return `<div class="detail-box" style="margin-bottom:8px;border-left:4px solid ${j.days_open>=30?'#df1f26':'#d6a342'}"><strong>${fsaEsc(j.job_number)} · ${fsaEsc(local?customerName(local.customers):'')} · ${fsaEsc(j.days_open)} days open</strong><p>${fsaEsc(j.aging_status)} · ${fsaEsc(j.fser_waiting_reason||j.status)}${j.days_waiting!=null?' · waiting '+fsaEsc(j.days_waiting)+' days':''}${j.days_ready>=7?' · pickup overdue '+fsaEsc(j.days_ready)+' days':''}${j.next_followup?' · follow-up '+fsaEsc(j.next_followup):''}</p><button type="button" class="small-button" data-fsa-open="${Number(j.repair_job_id)}">Open job</button></div>`}).join('')||'<p>No aging jobs or due follow-ups.</p>'}<p>Sent estimates awaiting response (3+ days): ${b.length} · Equipment due for annual service review: ${c.length}</p>${fsaTable(['Estimate','Days waiting'],b.map(x=>[x.estimate_number,x.days_waiting]))}${c.length?fsaTable(['Customer ID','Equipment ID','Last service','Suggested due'],c.map(x=>[x.customer_id,x.equipment_id,x.last_service,x.suggested_due])):''}`;}catch(e){n.textContent='Unable to load job alerts: '+e.message;}}
+$('fsaDashboard').addEventListener('click',async e=>{const b=e.target.closest('[data-fsa-open]');if(b){await loadJobs();await openJob(Number(b.dataset.fsaOpen));}});
+let fsaJobId=null;
+async function fsaLoadJob(id){fsaJobId=Number(id);$('fsaJobMsg').textContent='Loading…';$('fsaSave').disabled=$('fsaLog').disabled=true;$('fsaNotes').value='';$('fsaNext').value='';$('fsaHistory').textContent='';try{const [j,a,h]=await Promise.all([fsaQuery(db.from('repair_jobs').select('id,fser_waiting_since,fser_waiting_reason,fser_ready_since,fser_equipment_in_custody').eq('id',id)),fsaQuery(db.from('fser_job_attention').select('*').eq('repair_job_id',id)),fsaQuery(db.from('fser_job_followups').select('*').eq('repair_job_id',id).order('contacted_at',{ascending:false}))]);if(fsaJobId!==Number(id))return;if(!j.length)throw Error('Job not found');const r=j[0];$('fsaReason').value=r.fser_waiting_reason||'';$('fsaSince').value=r.fser_waiting_since||'';$('fsaReady').value=r.fser_ready_since||'';$('fsaCustody').value=r.fser_equipment_in_custody==null?'':String(r.fser_equipment_in_custody);$('fsaNext').value=h[0]?.next_followup||'';$('fsaJobAge').textContent=a.length?`${a[0].days_open} days open · ${a[0].aging_status}${a[0].days_waiting!=null?' · '+a[0].days_waiting+' days waiting':''}`:'Closed job';$('fsaHistory').innerHTML=fsaTable(['Contacted','Method','Notes','Next follow-up'],h.map(x=>[new Date(x.contacted_at).toLocaleString(),x.method,x.notes,x.next_followup||'']));$('fsaJobMsg').textContent='';$('fsaSave').disabled=$('fsaLog').disabled=false;}catch(e){$('fsaJobMsg').textContent=e.message;}}
+$('fsaSave').addEventListener('click',async()=>{const id=fsaJobId;if(!id)return;const reason=$('fsaReason').value,c=$('fsaCustody').value;if(reason&&!$('fsaSince').value){$('fsaJobMsg').textContent='Choose the date waiting began.';return;}$('fsaSave').disabled=true;try{const rows=await fsaQuery(db.from('repair_jobs').update({fser_waiting_reason:reason||null,fser_waiting_since:reason?$('fsaSince').value:null,fser_ready_since:$('fsaReady').value||null,fser_equipment_in_custody:c===''?null:c==='true'}).eq('id',id).select('id'));if(!rows.length)throw Error('No job updated');await fsaLoadJob(id);$('fsaJobMsg').textContent='Tracking saved.';void fsaLoadDashboard();}catch(e){$('fsaJobMsg').textContent=e.message;}finally{$('fsaSave').disabled=false;}});
+$('fsaLog').addEventListener('click',async()=>{const id=fsaJobId;if(!id)return;const notes=$('fsaNotes').value.trim();if(!notes){$('fsaJobMsg').textContent='Enter a brief note about contact already made.';return;}$('fsaLog').disabled=true;try{await fsaQuery(db.from('fser_job_followups').insert({repair_job_id:id,method:$('fsaMethod').value,notes,next_followup:$('fsaNext').value||null,reason:$('fsaReason').value||'Other'}).select('id'));await fsaLoadJob(id);$('fsaJobMsg').textContent='Contact logged.';void fsaLoadDashboard();}catch(e){$('fsaJobMsg').textContent=e.message;}finally{$('fsaLog').disabled=false;}});
+$('fsaCopy').addEventListener('click',async()=>{const msg="Hey, this is Jonathan with Flores’ Small Engine Repair. I’m following up on the repairs we discussed. Please let me know within 7 days whether you’d like to proceed or make arrangements for your equipment. Thank you!";try{await navigator.clipboard.writeText(msg);$('fsaJobMsg').textContent='Message copied. Send it yourself and log the contact afterward.';}catch(e){$('fsaNotes').value=msg;$('fsaJobMsg').textContent='Clipboard unavailable. Copy the draft from notes; do not log until sent.';}});
+async function fsaReports(){try{const [m,h]=await Promise.all([fsaQuery(db.from('fser_monthly_cash_report').select('*').order('report_month',{ascending:false})),fsaQuery(db.from('fser_change_history').select('*').order('changed_at',{ascending:false}).limit(100))]);$('fsaMonthly').innerHTML=fsaTable(['Month','Collections','Recorded expenses','Cash difference'],m.map(x=>[x.report_month,money(x.collections),money(x.recorded_expenses),money(x.cash_difference)]));$('fsaAudit').innerHTML=fsaTable(['Date','Record','Previous','New'],h.map(x=>[new Date(x.changed_at).toLocaleString(),x.record_type+' #'+x.record_id,JSON.stringify(x.old_values),JSON.stringify(x.new_values)]));}catch(e){$('fsaMonthly').textContent=$('fsaAudit').textContent=e.message;}}
 </script>
 </body>
 </html><!-- force admin redeploy -->
