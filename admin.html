@@ -2622,6 +2622,7 @@
 
     <section id="pricingReferenceView" class="view">
       <h1 class="page-title">Pricing Reference</h1>
+<div class="panel"><h2>2027 Standard Service Prices</h2><p>Labor only unless noted. Parts, applicable tax and mobile travel are separate. Fixed prices are starting quotes for standard access; confirm scope before approval. Small fixed-price services are exceptions to the hourly minimum.</p><input id="fser2027Search" type="search" placeholder="Search service prices" aria-label="Search standard service prices"><label>Category<select id="fser2027Category"></select></label><div id="fser2027Table" class="table-wrap"></div></div>
 
       <div class="panel">
         <div class="panel-header">
@@ -2726,6 +2727,7 @@
               </select>
             </label>
 
+            <label>Category<input id="itemCategory" list="itemCategoryOptions" maxlength="80" placeholder="Select or type a category"><datalist id="itemCategoryOptions"></datalist></label>
             <label class="full-width">
               Description
               <textarea id="itemDescription"></textarea>
@@ -2774,7 +2776,7 @@
 
         <div class="panel-header">
 
-          <h2>Saved Items</h2>
+          <h2>Saved Items</h2><label>Category<select id="itemCategoryFilter"></select></label><label>Type<select id="itemTypeFilter"><option value="">All types</option><option value="service">Services</option><option value="goods">Parts</option></select></label>
 
           <input
             id="itemSearch"
@@ -4967,6 +4969,7 @@ async function loadViewData(viewId) {
   if (viewId === "growthView") { await fgLoad(); return; }
 
   if (viewId === "pricingReferenceView") {
+    await loadItems();
     await loadPricingReference();
     return;
   }
@@ -5944,7 +5947,7 @@ async function convertRequest(id) {
           request.problem || "",
 
         labor_rate:
-          /mobile/i.test(request.service_type || "") ? 50 : 40
+          70
 
       })
       .select()
@@ -7291,27 +7294,7 @@ async function loadItems() {
 }
 
 
-function renderItems(list = items) {
-
-  const wrapper =
-    $("itemTableWrapper");
-
-  if (!wrapper) {
-    return;
-  }
-
-
-  if (!list.length) {
-
-    wrapper.innerHTML =
-      `<p class="empty">
-        No saved items.
-      </p>`;
-
-    return;
-
-  }
-
+function renderItemGroup(list) {
 
   let html = `
     <table>
@@ -7389,14 +7372,38 @@ function renderItems(list = items) {
   `;
 
 
-  wrapper.innerHTML =
-    html;
+  return html;
 
 }
 
 
+const fserCategories = ["General Labor & Fees", "Oil Changes", "Preventative Maintenance", "Fuel & Carburetor Repairs", "Deck & Blade Repairs", "Electrical & Ignition", "Engine Repairs", "Parts & Materials", "Other"];
+function itemCategoryOf(item) { return String(item.category || '').trim() || (item.product_type === 'goods' ? 'Parts & Materials' : 'Other'); }
+function categoryNames() { return [...new Set([...fserCategories,...items.map(itemCategoryOf)])]; }
+function itemGroups(list) { return categoryNames().map(c=>[c,list.filter(i=>itemCategoryOf(i)===c)]).filter(g=>g[1].length); }
+function syncCategoryControls() {
+  const names=categoryNames();
+  $('itemCategoryOptions').innerHTML=names.map(c=>`<option value="${escapeHtml(c)}"></option>`).join('');
+  for(const id of ['itemCategoryFilter','fser2027Category']) { const el=$(id),old=el.value; el.innerHTML='<option value="">All categories</option>'+names.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(''); if(names.includes(old))el.value=old; }
+}
+function renderItems() {
+  syncCategoryControls();
+  const q=$('itemSearch').value.trim().toLowerCase(),c=$('itemCategoryFilter').value,t=$('itemTypeFilter').value;
+  const list=items.filter(i=>(!c||itemCategoryOf(i)===c)&&(!t||i.product_type===t)&&[i.name,i.description,i.unit,i.product_type,itemCategoryOf(i)].join(' ').toLowerCase().includes(q));
+  $('itemTableWrapper').innerHTML=itemGroups(list).map(([name,rows])=>`<details open class="panel"><summary style="cursor:pointer;font-weight:bold">${escapeHtml(name)} (${rows.length})</summary>${renderItemGroup(rows)}</details>`).join('')||'<p class="empty">No matching items.</p>';
+  renderCurrentPrices();
+}
+function renderCurrentPrices() {
+ const q=$('fser2027Search').value.trim().toLowerCase(),c=$('fser2027Category').value;
+ const list=items.filter(i=>i.active&&i.product_type==='service'&&(!c||itemCategoryOf(i)===c)&&[i.name,i.description,itemCategoryOf(i)].join(' ').toLowerCase().includes(q));
+ $('fser2027Table').innerHTML=itemGroups(list).map(([name,rows])=>`<details open class="panel"><summary style="cursor:pointer;font-weight:bold">${escapeHtml(name)} (${rows.length})</summary><table><thead><tr><th>Line item</th><th>Description</th><th>Rate</th><th>Unit</th></tr></thead><tbody>${rows.map(i=>`<tr><td>${escapeHtml(i.name)}</td><td style="white-space:normal">${escapeHtml(i.description)}</td><td>${money(i.rate)}</td><td>${escapeHtml(i.unit)}</td></tr>`).join('')}</tbody></table></details>`).join('')||'<p class="empty">No matching active services.</p>';
+}
+for(const id of ['itemCategoryFilter','itemTypeFilter']) $(id).addEventListener('change',renderItems);
+for(const id of ['fser2027Search','fser2027Category']) $(id).addEventListener('input',renderCurrentPrices);
+
 function clearItemForm() {
 
+  $("itemCategory").value = "";
   $("itemId").value = "";
   $("itemName").value = "";
   $("itemDescription").value = "";
@@ -7415,39 +7422,7 @@ $("clearItemButton")
     clearItemForm
   );
 
-$("itemSearch")
-  ?.addEventListener(
-    "input",
-    event => {
-
-      const q =
-        event.target.value
-          .trim()
-          .toLowerCase();
-
-
-      const filtered =
-        items.filter(
-          item =>
-            [
-              item.name,
-              item.description,
-              item.unit,
-              item.product_type
-            ]
-              .join(" ")
-              .toLowerCase()
-              .includes(q)
-        );
-
-
-      renderItems(
-        filtered
-      );
-
-    }
-  );
-
+$("itemSearch").addEventListener("input",renderItems);
 
 $("itemForm")
   ?.addEventListener(
@@ -7485,6 +7460,7 @@ $("itemForm")
             .value
             .trim(),
 
+        category: $("itemCategory").value.trim() || ($("itemProductType").value === "goods" ? "Parts & Materials" : "Other"),
         product_type:
           $("itemProductType").value,
 
@@ -7565,6 +7541,7 @@ function editItem(id) {
   }
 
 
+  $("itemCategory").value = itemCategoryOf(item);
   $("itemId").value =
     item.id;
 
@@ -7650,39 +7627,8 @@ async function deleteItem(id) {
 
 
 function catalogOptions() {
-
-  const active =
-    items
-      .filter(
-        item => item.active
-      )
-      .sort(
-        (a,b) =>
-          String(a.name)
-            .localeCompare(
-              String(b.name)
-            )
-      );
-
-
-  return `
-    <option value="">
-      Select saved item...
-    </option>
-
-    ${active
-      .map(
-        item => `
-          <option value="${item.id}">
-            ${escapeHtml(item.name)} — ${money(item.rate)}
-          </option>
-        `
-      )
-      .join("")}
-  `;
-
+ return '<option value="">Select saved item...</option>'+itemGroups(items.filter(i=>i.active)).map(([name,rows])=>`<optgroup label="${escapeHtml(name)}">${rows.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} — ${money(i.rate)}</option>`).join('')}</optgroup>`).join('');
 }
-
 
 function refreshCatalogSelects() {
 
@@ -8543,7 +8489,7 @@ $("jobForm")
                 .value.trim(),
 
         labor_rate:
-              $("serviceType").value === "Mobile Service" ? 50 : 40
+              70
 
           });
 
@@ -8762,7 +8708,7 @@ async function openJob(id) {
     job.labor_hours || 0;
 
   $("editLaborRate").value =
-    job.labor_rate || 40;
+    job.labor_rate ?? 70;
 
   $("editServiceFee").value =
     job.service_fee || 0;
@@ -19045,7 +18991,7 @@ function renderRotaryPricing() {
     const part=order.results[Number(button.dataset.rotaryUse)];
     if (get('itemId').value && !confirm('Replace the name and rate of the item currently being edited?')) return;
     get('itemName').value=part.name; get('itemRate').value=(part.unitPrice/100).toFixed(2);
-    get('itemProductType').value='goods'; get('itemUnit').value='each';
+    get('itemProductType').value='goods'; get('itemUnit').value='each'; get('itemCategory').value='Parts & Materials';
     document.querySelector('[data-view="itemsView"]').click();
     get('itemForm').scrollIntoView({behavior:'smooth',block:'start'});
     get('itemMessage').textContent='Rotary price filled in. Click Save Item to save it.';
@@ -19163,6 +19109,8 @@ $('growthView').addEventListener('change',async e=>{if(e.target.dataset.fgTask!=
 $('growthView').addEventListener('click',async e=>{const b=e.target.closest('[data-fg-action]');if(!b)return;const id=b.dataset.fgId,action=b.dataset.fgAction,r=fgRows.find(x=>x.id===id);if(action==='delete')return fgDelete(id);if(action==='reminder')return fgSave('reminder',id,{date:fgToday()});if(!r)return;if(action==='edit'){fgEdit=r.record_key;Object.entries(r.payload).forEach(([k,v])=>{if($('fgLeadForm').elements[k])$('fgLeadForm').elements[k].value=v;});$('fgLeadForm').scrollIntoView();}if(action==='customer'){if(customerEdit||$('customerSaveButton').disabled){fgMsg('Finish the current customer edit first.',true);return;}const p=r.payload;document.querySelector('[data-view="customersView"]').click();resetCustomerForm();const parts=p.name.trim().split(/\s+/);$('customerFirstName').value=parts.shift()||'';if(customerFormFields.last_name)$(customerFormFields.last_name).value=parts.join(' ');if(customerFormFields.phone)$(customerFormFields.phone).value=p.phone||'';showCustomerMessage('Review for duplicates before saving. Then return to Growth to mark this lead converted and assign its source.');$('customerFormTitle').scrollIntoView();}});
 
 </script>
+
+
 
 
 </body>
