@@ -14,13 +14,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
 
   
-<div id="customerHistoryModal" class="modal">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeModal('customerHistoryModal')" type="button">×</button>
-    <h2 id="customerHistoryTitle">Customer History</h2>
-    <div id="customerHistoryContent"></div>
-  </div>
-</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -2044,6 +2038,13 @@
 
 
 <body>
+<div id="customerHistoryModal" class="modal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal('customerHistoryModal')" type="button">×</button>
+    <h2 id="customerHistoryTitle">Customer History</h2>
+    <div id="customerHistoryContent"></div>
+  </div>
+</div>
 
 
 <header class="admin-header">
@@ -2125,7 +2126,7 @@
 <button
       class="nav-tab"
       data-view="requestsView"
-    >Service Requests</button>
+    >Customer Inquiries</button>
 <button
       class="nav-tab"
       data-view="jobsView"
@@ -2166,23 +2167,20 @@
       class="nav-tab"
       data-view="inventoryView"
     >Inventory</button>
-<button
-      class="nav-tab"
-      data-view="completedJobsView"
-    >Completed Jobs</button>
+
 </details>
 <details class="fser-nav-group" ><summary>Business &amp; reports</summary>
-<button class="nav-tab" data-view="commandView">Reports &amp; Customer Files</button>
+<button class="nav-tab" data-view="commandView">Reports</button>
 <button class="nav-tab" data-view="growthView">Marketing &amp; Growth</button>
 <button
       class="nav-tab"
       data-view="expensesView"
-    >Expenses</button>
+    >Accounting</button>
 <button
       class="nav-tab"
-      data-view="mileageView"
+      data-view="mileageView" hidden style="display:none!important"
     >Mileage Log</button>
-<button class="nav-tab" data-view="pricingReferenceView">Pricing Reference</button>
+
 <button
       class="nav-tab"
       data-view="fserAiView"
@@ -2215,7 +2213,7 @@
       </h1>
 
 
-<div class="fser-quick-actions" aria-label="Quick navigation"><button class="action-button" data-fser-jump="jobsView">Repair jobs</button><button class="secondary-button" data-fser-jump="requestsView">Requests</button><button class="secondary-button" data-fser-jump="estimatesView">Quotes</button><button class="secondary-button" data-fser-jump="invoicesView">Invoices</button><button class="secondary-button" data-fser-jump="scheduleView">Schedule</button></div>
+<div class="fser-quick-actions" aria-label="Quick navigation"><button class="action-button" data-fser-jump="jobsView">Repair jobs</button><button class="secondary-button" data-fser-jump="requestsView">Requests</button><button class="secondary-button" data-fser-jump="estimatesView">Quotes</button><button class="secondary-button" data-fser-jump="invoicesView">Invoices</button><button class="secondary-button" data-fser-jump="scheduleView">Schedule</button><button class="secondary-button" data-fser-jump="commandView">Reports</button></div>
       <div class="stats-grid">
 
         <div class="stat-card dashboard-mobile-secondary">
@@ -2392,7 +2390,7 @@
     >
 
       <h1 class="page-title">
-        Service Requests
+        Customer Inquiries
       </h1>
 
       <div class="panel">
@@ -2444,6 +2442,8 @@
         </div>
 
       </div>
+
+<details class="panel fser-fold" id="fserLeadPanel"><summary>Phone, Facebook &amp; other inquiries</summary><p id="fserLeadNotice" class="message" role="status"></p><div class="button-row"><button type="button" class="secondary-button" id="fserLeadReload">Refresh inquiries</button></div><form id="fgLeadForm"><div class="form-grid"><label>Name<input name="name" required></label><label>Phone<input name="phone" type="tel"></label><label>Equipment / need<input name="equipment"></label><label>Source<select name="source" class="fgSources"></select></label><label>Follow-up date<input name="due" type="date"></label><label>Status<select name="status"><option>New Lead</option><option>Contacted</option><option>Waiting for Response</option><option>Follow-Up Needed</option><option>Appointment Scheduled</option><option>Converted to Customer</option><option>Not Interested</option><option>No Response</option></select></label><label class="full-width">Notes<textarea name="notes"></textarea></label></div><div class="button-row"><button class="action-button">Save lead</button><button type="button" class="secondary-button" id="fgCancelLead">Clear</button></div></form><div class="table-wrap" id="fgLeads"></div></details>
 
 </section>
 
@@ -2604,16 +2604,7 @@
       <h1 class="page-title">Pricing Reference</h1>
 <div class="panel"><h2>2027 Standard Service Prices</h2><p>Labor only unless noted. Parts, applicable tax and mobile travel are separate. Fixed prices are starting quotes for standard access; confirm scope before approval. Small fixed-price services are exceptions to the hourly minimum.</p><input id="fser2027Search" type="search" placeholder="Search service prices" aria-label="Search standard service prices"><label>Category<select id="fser2027Category"></select></label><div id="fser2027Table" class="table-wrap"></div></div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Past Invoice Prices</h2>
-          <input id="pricingReferenceSearch" class="search-box" type="search"
-            aria-label="Search past invoice prices" placeholder="Search repair, equipment, or invoice…">
-        </div>
-        <p>Prices are per unit, before invoice tax and discounts. Drafts are excluded.
-          Expand an item to see its most recent matching invoice charges.</p>
-        <div id="pricingReferenceResults" class="table-wrap"></div>
-      </div>
+
     </section>
 
     <section id="rotaryView" class="view">
@@ -2656,13 +2647,11 @@
     >
 
       <h1 class="page-title">
-        Items
+        Items &amp; Prices
       </h1>
 
 
-      <div class="panel">
-
-        <h2>Add / Update Item</h2>
+      <details class="panel fser-fold" id="fserItemEditor"><summary>Add / update item</summary>
 
         <form id="itemForm">
 
@@ -2750,13 +2739,13 @@
 
         </form>
 
-      </div>
+      </details>
 
       <div class="panel">
 
         <div class="panel-header">
 
-          <h2>Saved Items</h2><label>Category<select id="itemCategoryFilter"></select></label><label>Type<select id="itemTypeFilter"><option value="">All types</option><option value="service">Services</option><option value="goods">Parts</option></select></label>
+          <h2>Current price list</h2><label>Category<select id="itemCategoryFilter"></select></label><label>Type<select id="itemTypeFilter"><option value="">All types</option><option value="service">Services</option><option value="goods">Parts</option></select></label>
 
           <input
             id="itemSearch"
@@ -2772,6 +2761,17 @@
         ></div>
 
       </div>
+
+      <details class="panel fser-fold" id="fserPastPrices"><summary>Past invoice prices</summary>
+        <div class="panel-header">
+          <h2>Price history</h2>
+          <input id="pricingReferenceSearch" class="search-box" type="search"
+            aria-label="Search past invoice prices" placeholder="Search repair, equipment, or invoice…">
+        </div>
+        <p>Prices are per unit, before invoice tax and discounts. Drafts are excluded.
+          Expand an item to see its most recent matching invoice charges.</p>
+        <div id="pricingReferenceResults" class="table-wrap"></div>
+      </details>
 
     </section>
 
@@ -2853,9 +2853,7 @@
       </h1>
 
 
-      <div class="panel">
-
-        <h2>Create Repair Job</h2>
+      <details class="panel fser-fold" id="fserJobEditor"><summary>Create repair job</summary>
 
         <form id="jobForm">
 
@@ -2944,12 +2942,12 @@
 
         </form>
 
-      </div>
+      </details>
 
+      <div class="panel"><div class="form-grid"><label>Job status<select id="fserJobFilter"><option value="active">Active jobs</option><option value="completed">Completed jobs</option><option value="closed">Closed – No Response</option><option value="all">All jobs</option></select></label><label>Search jobs<input type="search" id="fserJobSearch" placeholder="Job number, customer or equipment"></label></div></div>
+      <div class="panel" id="fserActivePanel">
 
-      <div class="panel">
-
-        <h2>Repair Job List</h2>
+        <h2>Active repair jobs</h2>
 
         <div
           id="jobTableWrapper"
@@ -2961,6 +2959,28 @@
       <div class="panel" id="noResponseJobsPanel" hidden>
         <h2>Closed – No Response</h2>
         <div id="noResponseJobsList"></div>
+      </div>
+
+      <div class="panel" id="fserCompletedPanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 style="margin-bottom:6px;">Completed Repair History</h2>
+            <p style="margin:0;color:#999;">
+              Completed jobs and warranty history.
+            </p>
+          </div>
+
+          <input
+            id="completedJobSearch" hidden
+            class="search-box"
+            placeholder="Search completed jobs..."
+          >
+        </div>
+
+        <div
+          id="completedJobTableWrapper"
+          class="table-wrap"
+        ></div>
       </div>
 
     </section>
@@ -2976,27 +2996,7 @@
     >
       <h1 class="page-title">Completed Jobs</h1>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2 style="margin-bottom:6px;">Completed Repair History</h2>
-            <p style="margin:0;color:#999;">
-              Jobs move here automatically when their status is marked Completed.
-            </p>
-          </div>
 
-          <input
-            id="completedJobSearch"
-            class="search-box"
-            placeholder="Search completed jobs..."
-          >
-        </div>
-
-        <div
-          id="completedJobTableWrapper"
-          class="table-wrap"
-        ></div>
-      </div>
     </section>
 
 
@@ -3898,7 +3898,7 @@
 
       <h1 class="page-title">
         Mileage Log
-      </h1>
+      </h1><div class="fser-quick-actions"><button class="secondary-button" data-fser-jump="expensesView">Expenses</button><button class="action-button" data-fser-jump="mileageView">Mileage</button></div>
 
 
       <div class="stats-grid mileage-summary-grid">
@@ -4161,7 +4161,7 @@
       class="view"
     >
 
-      <h1 class="page-title">Expenses</h1>
+      <h1 class="page-title">Expenses</h1><div class="fser-quick-actions"><button class="action-button" data-fser-jump="expensesView">Expenses</button><button class="secondary-button" data-fser-jump="mileageView">Mileage</button></div>
 
       <div class="panel">
 
@@ -4260,13 +4260,12 @@
 <div class="panel"><div class="form-grid three"><label>Reporting month<input id="fgMonth" type="month"></label><label>Monthly collections goal<input id="fgMonthly" type="number" min="0" step="1"></label><label>Annual collections goal<input id="fgAnnual" type="number" min="0" step="1"></label></div><div class="button-row"><button class="action-button" id="fgSaveGoal">Save goals</button><button class="secondary-button" id="fgRefresh">Refresh data</button></div><p id="fgMessage" role="status" class="message"></p></div>
 <div class="stats-grid" id="fgStats"></div>
 <details class="panel fser-fold"><summary>Weekly marketing checklist</summary><p id="fgWeek"></p><div id="fgTasks"></div></details>
-<div class="panel"><h2>Lead tracker</h2><form id="fgLeadForm"><div class="form-grid"><label>Name<input name="name" required></label><label>Phone<input name="phone" type="tel"></label><label>Equipment / need<input name="equipment"></label><label>Source<select name="source" class="fgSources"></select></label><label>Follow-up date<input name="due" type="date"></label><label>Status<select name="status"><option>New Lead</option><option>Contacted</option><option>Waiting for Response</option><option>Follow-Up Needed</option><option>Appointment Scheduled</option><option>Converted to Customer</option><option>Not Interested</option><option>No Response</option></select></label><label class="full-width">Notes<textarea name="notes"></textarea></label></div><div class="button-row"><button class="action-button">Save lead</button><button type="button" class="secondary-button" id="fgCancelLead">Clear</button></div></form><div class="table-wrap" id="fgLeads"></div></div>
-<details class="panel fser-fold"><summary>Customer referral sources</summary><form id="fgSourceForm"><div class="form-grid"><label>Existing customer<select id="fgCustomer" required></select></label><label>Original referral source<select name="source" class="fgSources"></select></label></div><div class="button-row"><button class="action-button">Save source</button></div></form><p>Collections by assigned customer source (all payments during selected month, including repeat work).</p><div class="table-wrap" id="fgSourcesTable"></div></details>
+<div class="button-row"><button type="button" class="secondary-button" data-fser-jump="requestsView">Open customer inquiries</button></div><details class="panel fser-fold"><summary>Customer referral sources</summary><form id="fgSourceForm"><div class="form-grid"><label>Existing customer<select id="fgCustomer" required></select></label><label>Original referral source<select name="source" class="fgSources"></select></label></div><div class="button-row"><button class="action-button">Save source</button></div></form><p>Collections by assigned customer source (all payments during selected month, including repeat work).</p><div class="table-wrap" id="fgSourcesTable"></div></details>
 <details class="panel fser-fold"><summary>Advertising expenses</summary><form id="fgExpenseForm"><div class="form-grid"><label>Date<input name="date" type="date" required></label><label>Channel<select name="source" class="fgSources"></select></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Description<input name="notes"></label></div><div class="button-row"><button class="action-button">Log expense</button></div></form><p>Marketing tracking only; this does not create an accounting expense or change profit totals.</p><div class="table-wrap" id="fgExpenses"></div></details>
 <details class="panel fser-fold"><summary>Maintenance outreach candidates</summary><p>Customers with a completed repair at least 180 days ago and no currently open job. Review equipment history and permission to text before contacting. This is a suggested outreach list, not a manufacturer service interval.</p><div class="table-wrap" id="fgReminders"></div></details>
 </section>
 
-<section id="commandView" class="view"><h1 class="page-title">Reports &amp; Customer Files</h1><div class="panel"><div class="panel-header"><h2>Business performance</h2><button id="fccRefresh" class="secondary-button">Refresh</button></div><div id="fccMessage" class="message"></div><div id="fccStats" class="stats-grid"></div><p>Collections use recorded payments. Contribution uses invoiced subtotal less recorded parts costs; excludes overhead, owner labor and taxes. Missing cost or time records can overstate results.</p></div><details class="panel fser-fold"><summary>Job profitability</summary><div id="fccProfit" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Equipment service history</summary><label>Search equipment or customer<input id="fccSearch" placeholder="Customer, model or serial number"></label><div id="fccEquipment" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Customer paper files</summary><label>Choose customer<select id="fccCustomer"></select></label><div class="button-row"><button id="fccFolder" class="action-button">Print folder cover sheet</button></div><p>File signed estimates, invoices, payments and repair notes by customer portal number. Keep paper files secured.</p></details></section>
+<section id="commandView" class="view"><h1 class="page-title">Reports &amp; Customer Files</h1><div class="panel"><div class="panel-header"><h2>Business performance</h2><button id="fccRefresh" class="secondary-button">Refresh</button></div><div id="fccMessage" class="message"></div><div id="fccStats" class="stats-grid"></div><p>Collections use recorded payments. Contribution uses invoiced subtotal less recorded parts costs; excludes overhead, owner labor and taxes. Missing cost or time records can overstate results.</p></div><details class="panel fser-fold"><summary>Job profitability</summary><div id="fccProfit" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Equipment service history</summary><label>Search equipment or customer<input id="fccSearch" placeholder="Customer, model or serial number"></label><div id="fccEquipment" class="table-wrap"></div></details><details class="panel fser-fold"><summary>Customer paper files (quick print)</summary><label>Choose customer<select id="fccCustomer"></select></label><div class="button-row"><button id="fccFolder" class="action-button">Print folder cover sheet</button></div><p>File signed estimates, invoices, payments and repair notes by customer portal number. Keep paper files secured.</p></details></section>
 </main>
 
 </div>
@@ -4938,6 +4937,7 @@ async function loadViewData(viewId) {
     return;
   }
 
+  if(viewId === "requestsView") { await loadServiceRequests(); await fgLoad(); return; }
   if (loadedViews.has(viewId)) {
     return;
   }
@@ -6451,37 +6451,27 @@ async function openCustomerHistory(customerId) {
   if(!customer){ alert("Customer could not be found."); return; }
 
   const [jr,er,ir,pr]=await Promise.all([
-    db.from("repair_jobs").select("*").eq("customer_id",customerId).order("created_at",{ascending:false}),
+    db.from("repair_jobs").select("*,equipment(equipment_type,brand,model,serial_number)").eq("customer_id",customerId).order("created_at",{ascending:false}),
     db.from("estimates").select("*").eq("customer_id",customerId).order("created_at",{ascending:false}),
     db.from("invoices").select("*").eq("customer_id",customerId).order("created_at",{ascending:false}),
     db.from("payments").select("*").eq("customer_id",customerId).order("payment_date",{ascending:false})
   ]);
+  const failed=[jr,er,ir,pr].find(r=>r.error);if(failed){alert('Could not load customer profile: '+failed.error.message);return;}
   const cj=jr.data||[], ce=er.data||[], ci=ir.data||[], cp=pr.data||[];
   const totalPaid=cp.reduce((s,p)=>s+Number(p.amount||0),0);
   const outstanding=ci.reduce((s,i)=>s+Number(i.balance_due||0),0);
-  $("customerHistoryTitle").textContent=`${customerName(customer)} — History`;
+  $("customerHistoryTitle").textContent=`${customerName(customer)} — Customer Profile`;
 
+  const esc=escapeHtml, date=v=>esc(String(v||'').slice(0,10));
+  const profileTable=(heads,rows)=>rows.length?`<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="empty">No records found.</p>';
+  const btn=(kind,id,label)=>`<button type="button" class="small-button" data-profile-action="${kind}" data-profile-id="${Number(id)}">${label}</button>`;
   $("customerHistoryContent").innerHTML=`
-    <div class="detail-grid">
-      <div class="detail-box"><span>Repair Jobs</span><strong>${cj.length}</strong></div>
-      <div class="detail-box"><span>Estimates</span><strong>${ce.length}</strong></div>
-      <div class="detail-box"><span>Invoices</span><strong>${ci.length}</strong></div>
-      <div class="detail-box"><span>Total Payments</span><strong>${money(totalPaid)}</strong></div>
-      <div class="detail-box"><span>Balance Due</span><strong>${money(outstanding)}</strong></div>
-    </div>
-    <h3>Repair History</h3>
-    ${cj.length?`<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Equipment</th><th>Status</th><th>Date</th></tr></thead><tbody>
-    ${cj.map(j=>`<tr style="cursor:pointer;" onclick="closeModal('customerHistoryModal');openJob(${j.id})"><td>${escapeHtml(j.ticket_number||"")}</td><td>${escapeHtml(jobEquipment(j))}</td><td>${escapeHtml(j.status||"")}</td><td>${dateDisplay(j.date_received||j.created_at)}</td></tr>`).join("")}
-    </tbody></table></div>`:`<p class="empty">No repair jobs.</p>`}
-    <h3>Estimate History</h3>
-    ${ce.length?`<div class="table-wrap"><table><thead><tr><th>Estimate</th><th>Status</th><th>Total</th><th>Date</th></tr></thead><tbody>
-    ${ce.map(e=>`<tr style="cursor:pointer;" onclick="closeModal('customerHistoryModal');openEstimate(${e.id})"><td>${escapeHtml(e.estimate_number||"")}</td><td>${escapeHtml(e.status||"")}</td><td>${money(e.total)}</td><td>${dateDisplay(e.quote_date||e.created_at)}</td></tr>`).join("")}
-    </tbody></table></div>`:`<p class="empty">No estimates.</p>`}
-    <h3>Invoice History</h3>
-    ${ci.length?`<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Status</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody>
-    ${ci.map(i=>`<tr style="cursor:pointer;" onclick="closeModal('customerHistoryModal');openInvoice(${i.id})"><td>${escapeHtml(i.invoice_number||"")}</td><td>${escapeHtml(i.status||"")}</td><td>${money(i.total)}</td><td>${money(i.amount_paid)}</td><td>${money(i.balance_due)}</td></tr>`).join("")}
-    </tbody></table></div>`:`<p class="empty">No invoices.</p>`}`;
-
+    <div class="detail-grid">${[['Portal number',customer.portal_number],['Business',customer.company_name],['Phone',customer.phone],['Email',customer.email],['Address',[customer.address,customer.city,customer.state,customer.zip].filter(Boolean).join(', ')],['Total payments',money(totalPaid)],['Balance due',money(outstanding)]].map(([k,v])=>`<div class="detail-box"><span>${esc(k)}</span><strong>${esc(v||'—')}</strong></div>`).join('')}</div>
+    <div class="button-row">${btn('edit',customer.id,'Edit customer')} ${btn('folder',customer.id,'Print folder cover')} ${customer.phone?`<a class="small-button" href="tel:${esc(String(customer.phone).replace(/[^0-9+]/g,''))}">Call</a>`:''}</div>
+    <details class="panel fser-fold" open><summary>Equipment &amp; repair jobs (${cj.length})</summary>${profileTable(['Job','Equipment','Serial','Status','Received','Action'],cj.map(j=>[esc(j.job_number||j.ticket_number),esc(jobEquipment(j)),esc(j.equipment?.serial_number),esc(j.status),date(j.date_received||j.created_at),btn('job',j.id,'Open')]))}</details>
+    <details class="panel fser-fold"><summary>Estimates (${ce.length})</summary>${profileTable(['Estimate','Status','Total','Date','Actions'],ce.map(e=>[esc(e.estimate_number),esc(e.status),money(e.total),date(e.quote_date||e.created_at),btn('estimate',e.id,'Open')+' '+btn('printEstimate',e.id,'Print')]))}</details>
+    <details class="panel fser-fold"><summary>Invoices (${ci.length})</summary>${profileTable(['Invoice','Status','Total','Paid','Balance','Actions'],ci.map(i=>[esc(i.invoice_number),esc(i.status),money(i.total),money(i.amount_paid),money(i.balance_due),btn('invoice',i.id,'Open')+' '+btn('printInvoice',i.id,'Print')]))}</details>
+    <details class="panel fser-fold"><summary>Payments (${cp.length})</summary>${profileTable(['Date','Amount','Method'],cp.map(p=>[date(p.payment_date),money(p.amount),esc(p.payment_method||p.method)]))}</details>`;
   $("customerHistoryModal").classList.add("open");
 }
 
@@ -6674,7 +6664,7 @@ function renderCustomers(list) {
 
         <td>
           <button class="small-button" type="button" onclick="editCustomer(${customer.id})">Edit</button>
-          <button class="small-button" onclick="event.stopPropagation(); openCustomerHistory(${customer.id})">History</button>
+          <button class="small-button" onclick="event.stopPropagation(); openCustomerHistory(${customer.id})">Open Profile</button>
 
           <button
             class="small-button"
@@ -7532,8 +7522,9 @@ function editItem(id) {
       : "false";
 
 
-  $("itemName")
-    .focus();
+  $("fserItemEditor").open = true;
+  $("itemName").focus();
+  $("fserItemEditor").scrollIntoView({block:"nearest"});
 
 }
 
@@ -8037,17 +8028,24 @@ function repairTicketTotal(job) {
 }
 
 
+function fserMatchesJob(job) {
+  const q = $("fserJobSearch").value.trim().toLowerCase();
+  return [job.job_number,customerName(job.customers),jobEquipment(job),job.status,job.date_completed,job.created_at].join(" ").toLowerCase().includes(q);
+}
 function renderJobs() {
 
-  const closedJobs = jobs.filter(isNoResponseJob);
-  $("noResponseJobsPanel").hidden = !closedJobs.length;
+  const mode = $("fserJobFilter").value;
+  $("fserActivePanel").hidden = !["active","all"].includes(mode);
+  $("fserCompletedPanel").hidden = !["completed","all"].includes(mode);
+  const closedJobs = jobs.filter(isNoResponseJob).filter(fserMatchesJob);
+  $("noResponseJobsPanel").hidden = !["closed","all"].includes(mode);
   $("noResponseJobsList").innerHTML = closedJobs.map(job => `
     <p><button class="small-button" type="button" onclick="openJob(${job.id})">
       ${escapeHtml(job.job_number)} · ${escapeHtml(customerName(job.customers))} · ${escapeHtml(jobEquipment(job))}
     </button></p>
-  `).join("");
+  `).join("") || '<p class="empty">No matching closed jobs.</p>';
 
-  const activeJobs = jobs.filter(isOpenRepairJob);
+  const activeJobs = jobs.filter(isOpenRepairJob).filter(fserMatchesJob);
 
 
   if (!activeJobs.length) {
@@ -8055,7 +8053,7 @@ function renderJobs() {
     $("jobTableWrapper")
       .innerHTML =
         `<p class="empty">
-          No active repair jobs.
+          No matching active repair jobs.
         </p>`;
 
     return;
@@ -8156,7 +8154,7 @@ function renderCompletedJobs() {
 
 
   const search =
-    ($("completedJobSearch")?.value || "")
+    ($("fserJobSearch")?.value || "")
       .trim()
       .toLowerCase();
 
@@ -12564,7 +12562,7 @@ function renderPricingReference() {
   if (pricingReferenceLoading || pricingReferenceError) {
     results.innerHTML = pricingReferenceLoading
       ? '<p class="empty" role="status">Loading invoice prices…</p>'
-      : '<p class="message error" role="alert">Could not load invoice prices. Reopen Pricing Reference to try again.</p>';
+      : '<p class="message error" role="alert">Could not load invoice prices. Close and reopen Past invoice prices to retry.</p>';
     return;
   }
 
@@ -18889,6 +18887,9 @@ async function startAdmin() {
 }
 
 
+$("fserPastPrices").addEventListener("toggle", () => { if ($("fserPastPrices").open) loadPricingReference(); });
+$("fserJobFilter").addEventListener("change", () => { renderJobs(); renderCompletedJobs(); });
+$("fserJobSearch").addEventListener("input", () => { renderJobs(); renderCompletedJobs(); });
 startAdmin();
 
 
@@ -19041,7 +19042,7 @@ const fgToday=()=>fgDate(new Date());
 const fgWeek=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return fgDate(d);};
 const fgEsc=escapeHtml;
 const fgFind=(kind,key)=>fgRows.find(r=>r.kind===kind&&r.record_key===String(key));
-function fgMsg(s,bad=false){$('fgMessage').textContent=s;$('fgMessage').className='message '+(bad?'error':'success');}
+function fgMsg(s,bad=false){$('fgMessage').textContent=s;$('fgMessage').className='message '+(bad?'error':'success');const n=$('fserLeadNotice');if(n){n.textContent=s;n.className='message '+(bad?'error':'success');}}
 async function fgFetch(table,columns,order){let all=[];for(let start=0;;start+=500){const {data,error}=await db.from(table).select(columns).order(order,{ascending:true}).range(start,start+499);if(error)throw error;all.push(...data);if(data.length<500)return all;}}
 async function fgLoad(){if(fgBusy)return;fgBusy=true;fgMsg('Loading growth records…');try{const {data,error}=await db.auth.getUser();if(error||!data.user)throw error||new Error('Sign in again.');fgOwner=data.user.id;[fgRows,fgCustomers,fgJobs,fgPayments]=await Promise.all([fgFetch('fser_growth_records','*','id'),fgFetch('customers','*','id'),fgFetch('repair_jobs','*,equipment(equipment_type,brand,model)','id'),fgFetch('payments','id,customer_id,payment_date,amount','id')]);fgRender();fgMsg('Growth records loaded.');}catch(e){fgMsg('Unable to load growth records: '+e.message,true);}finally{fgBusy=false;}}
 async function fgSave(kind,key,payload){if(!fgOwner||fgBusy)return false;fgBusy=true;try{const {data,error}=await db.from('fser_growth_records').upsert({owner_id:fgOwner,kind,record_key:String(key),payload},{onConflict:'owner_id,kind,record_key'}).select().single();if(error)throw error;fgRows=fgRows.filter(r=>r.id!==data.id);fgRows.push(data);fgRender();fgMsg('Saved.');return true;}catch(e){fgMsg(e.message,true);return false;}finally{fgBusy=false;}}
@@ -19049,7 +19050,7 @@ async function fgDelete(id){if(fgBusy||!confirm('Remove this growth record?'))re
 function fgTable(id,heads,rows){$(id).innerHTML=rows.length?`<table><thead><tr>${heads.map(h=>`<th>${fgEsc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p class="empty">No records.</p>';}
 const fgTd=(...values)=>'<tr>'+values.map(v=>`<td>${v}</td>`).join('')+'</tr>';
 const fgBtn=(action,id,label)=>`<button type="button" class="small-button" data-fg-action="${action}" data-fg-id="${fgEsc(id)}">${label}</button>`;
-function fgRender(){const m=$('fgMonth').value||fgToday().slice(0,7),y=m.slice(0,4),w=fgWeek();const monthPay=fgPayments.filter(p=>String(p.payment_date||'').startsWith(m)),yearPay=fgPayments.filter(p=>String(p.payment_date||'').startsWith(y));const sum=arr=>arr.reduce((a,p)=>a+Number(p.amount||0),0);const goal=fgFind('goal',m)?.payload||{},yearGoal=fgFind('goal',y)?.payload||{};$('fgMonthly').value=goal.amount??4000;$('fgAnnual').value=yearGoal.amount??50000;const leads=fgRows.filter(r=>r.kind==='lead').sort((a,b)=>String(a.payload.due||'9999').localeCompare(b.payload.due||'9999'));const closed=['Converted to Customer','Not Interested','No Response'];const due=leads.filter(r=>r.payload.due&&r.payload.due<=fgToday()&&!closed.includes(r.payload.status));const expenses=fgRows.filter(r=>r.kind==='expense'&&String(r.payload.date).startsWith(m));const newCustomers=fgCustomers.filter(c=>String(c.created_at||'').startsWith(m));$('fgStats').innerHTML=[['Monthly collections',money(sum(monthPay))+' / '+money(goal.amount??4000)],['Annual collections',money(sum(yearPay))+' / '+money(yearGoal.amount??50000)],['New leads this month',leads.filter(r=>r.created_at.startsWith(m)).length],['New customers this month',newCustomers.length],['Follow-ups due',due.length],['Marketing spend',money(sum(expenses.map(r=>r.payload))) ]].map(([k,v])=>`<div class="stat-card"><span>${k}</span><strong style="font-size:22px">${v}</strong></div>`).join('');$('fgWeek').textContent='Week of '+w+' • resets automatically each Monday';$('fgTasks').innerHTML=fgTaskNames.map((t,i)=>`<label style="margin:12px 0"><input style="width:auto;min-height:0;margin-right:10px" type="checkbox" data-fg-task="${i}" ${fgFind('task',w+'-'+i)?.payload.done?'checked':''}>${fgEsc(t)}</label>`).join('');fgTable('fgLeads',['Name / phone','Equipment','Source','Status','Follow-up','Notes','Actions'],leads.map(r=>{const p=r.payload;return fgTd(fgEsc(p.name)+'<br>'+fgEsc(p.phone),fgEsc(p.equipment),fgEsc(p.source),fgEsc(p.status),fgEsc(p.due),fgEsc(p.notes),fgBtn('edit',r.id,'Edit')+' '+fgBtn('customer',r.id,'Open customer form')+' '+fgBtn('delete',r.id,'Remove'));}));const select=$('fgCustomer'),prev=select.value;select.innerHTML='<option value="">Choose customer</option>'+fgCustomers.map(c=>`<option value="${fgEsc(c.id)}">${fgEsc(customerName(c))} — ${fgEsc(c.phone)}</option>`).join('');select.value=prev;const bySource={};for(const c of fgCustomers){const s=fgFind('source',c.id)?.payload.source||'Unknown';bySource[s]??={count:0,total:0};if(newCustomers.includes(c))bySource[s].count++;}for(const p of monthPay){const s=fgFind('source',p.customer_id)?.payload.source||'Unknown';bySource[s]??={count:0,total:0};bySource[s].total+=Number(p.amount||0);}fgTable('fgSourcesTable',['Source','New customers','Collections'],Object.entries(bySource).map(([s,v])=>fgTd(fgEsc(s),v.count,money(v.total))));fgTable('fgExpenses',['Date','Channel','Amount','Description','Action'],expenses.map(r=>fgTd(fgEsc(r.payload.date),fgEsc(r.payload.source),money(r.payload.amount),fgEsc(r.payload.notes),fgBtn('delete',r.id,'Remove'))));const latest=new Map(),open=new Set();for(const j of fgJobs){const k=String(j.customer_id);if(isOpenRepairJob(j))open.add(k);if(j.status==='Completed'){const date=String(j.date_completed||j.date_received||j.created_at||'').slice(0,10);if(date&&(!latest.has(k)||latest.get(k).date<date))latest.set(k,{date,j});}}const cutoff=new Date();cutoff.setDate(cutoff.getDate()-180);fgTable('fgReminders',['Customer','Equipment','Last repair date','Last outreach','Actions'],fgCustomers.filter(c=>{const k=String(c.id),l=latest.get(k);return l&&l.date<=fgDate(cutoff)&&!open.has(k);}).map(c=>{const l=latest.get(String(c.id)),last=fgFind('reminder',c.id)?.payload.date||'';const phone=String(c.phone||'').replace(/[^\d+]/g,'');const sms='sms:'+phone+'?body='+encodeURIComponent('Hey, this is Jonathan with Flores’ Small Engine Repair. If your equipment is due for maintenance, feel free to reach out to get on the schedule.');return fgTd(fgEsc(customerName(c)),fgEsc(jobEquipment(l.j)),fgEsc(l.date),fgEsc(last), (phone?`<a class="small-button" href="${fgEsc(sms)}">Draft text</a> `:'')+fgBtn('reminder',c.id,'Mark contacted'));}));}
+function fgRender(){const m=$('fgMonth').value||fgToday().slice(0,7),y=m.slice(0,4),w=fgWeek();const monthPay=fgPayments.filter(p=>String(p.payment_date||'').startsWith(m)),yearPay=fgPayments.filter(p=>String(p.payment_date||'').startsWith(y));const sum=arr=>arr.reduce((a,p)=>a+Number(p.amount||0),0);const goal=fgFind('goal',m)?.payload||{},yearGoal=fgFind('goal',y)?.payload||{};$('fgMonthly').value=goal.amount??2083;$('fgAnnual').value=yearGoal.amount??25000;const leads=fgRows.filter(r=>r.kind==='lead').sort((a,b)=>String(a.payload.due||'9999').localeCompare(b.payload.due||'9999'));const closed=['Converted to Customer','Not Interested','No Response'];const due=leads.filter(r=>r.payload.due&&r.payload.due<=fgToday()&&!closed.includes(r.payload.status));const expenses=fgRows.filter(r=>r.kind==='expense'&&String(r.payload.date).startsWith(m));const newCustomers=fgCustomers.filter(c=>String(c.created_at||'').startsWith(m));$('fgStats').innerHTML=[['Monthly collections',money(sum(monthPay))+' / '+money(goal.amount??2083)],['Annual collections',money(sum(yearPay))+' / '+money(yearGoal.amount??25000)],['New leads this month',leads.filter(r=>r.created_at.startsWith(m)).length],['New customers this month',newCustomers.length],['Follow-ups due',due.length],['Marketing spend',money(sum(expenses.map(r=>r.payload))) ]].map(([k,v])=>`<div class="stat-card"><span>${k}</span><strong style="font-size:22px">${v}</strong></div>`).join('');$('fgWeek').textContent='Week of '+w+' • resets automatically each Monday';$('fgTasks').innerHTML=fgTaskNames.map((t,i)=>`<label style="margin:12px 0"><input style="width:auto;min-height:0;margin-right:10px" type="checkbox" data-fg-task="${i}" ${fgFind('task',w+'-'+i)?.payload.done?'checked':''}>${fgEsc(t)}</label>`).join('');fgTable('fgLeads',['Name / phone','Equipment','Source','Status','Follow-up','Notes','Actions'],leads.map(r=>{const p=r.payload;return fgTd(fgEsc(p.name)+'<br>'+fgEsc(p.phone),fgEsc(p.equipment),fgEsc(p.source),fgEsc(p.status),fgEsc(p.due),fgEsc(p.notes),fgBtn('edit',r.id,'Edit')+' '+fgBtn('customer',r.id,'Open customer form')+' '+fgBtn('delete',r.id,'Remove'));}));const select=$('fgCustomer'),prev=select.value;select.innerHTML='<option value="">Choose customer</option>'+fgCustomers.map(c=>`<option value="${fgEsc(c.id)}">${fgEsc(customerName(c))} — ${fgEsc(c.phone)}</option>`).join('');select.value=prev;const bySource={};for(const c of fgCustomers){const s=fgFind('source',c.id)?.payload.source||'Unknown';bySource[s]??={count:0,total:0};if(newCustomers.includes(c))bySource[s].count++;}for(const p of monthPay){const s=fgFind('source',p.customer_id)?.payload.source||'Unknown';bySource[s]??={count:0,total:0};bySource[s].total+=Number(p.amount||0);}fgTable('fgSourcesTable',['Source','New customers','Collections'],Object.entries(bySource).map(([s,v])=>fgTd(fgEsc(s),v.count,money(v.total))));fgTable('fgExpenses',['Date','Channel','Amount','Description','Action'],expenses.map(r=>fgTd(fgEsc(r.payload.date),fgEsc(r.payload.source),money(r.payload.amount),fgEsc(r.payload.notes),fgBtn('delete',r.id,'Remove'))));const latest=new Map(),open=new Set();for(const j of fgJobs){const k=String(j.customer_id);if(isOpenRepairJob(j))open.add(k);if(j.status==='Completed'){const date=String(j.date_completed||j.date_received||j.created_at||'').slice(0,10);if(date&&(!latest.has(k)||latest.get(k).date<date))latest.set(k,{date,j});}}const cutoff=new Date();cutoff.setDate(cutoff.getDate()-180);fgTable('fgReminders',['Customer','Equipment','Last repair date','Last outreach','Actions'],fgCustomers.filter(c=>{const k=String(c.id),l=latest.get(k);return l&&l.date<=fgDate(cutoff)&&!open.has(k);}).map(c=>{const l=latest.get(String(c.id)),last=fgFind('reminder',c.id)?.payload.date||'';const phone=String(c.phone||'').replace(/[^\d+]/g,'');const sms='sms:'+phone+'?body='+encodeURIComponent('Hey, this is Jonathan with Flores’ Small Engine Repair. If your equipment is due for maintenance, feel free to reach out to get on the schedule.');return fgTd(fgEsc(customerName(c)),fgEsc(jobEquipment(l.j)),fgEsc(l.date),fgEsc(last), (phone?`<a class="small-button" href="${fgEsc(sms)}">Draft text</a> `:'')+fgBtn('reminder',c.id,'Mark contacted'));}));}
 function fgForm(form){return Object.fromEntries(new FormData(form));}
 $('fgMonth').value=fgToday().slice(0,7);$('fgExpenseForm').elements.date.value=fgToday();document.querySelectorAll('.fgSources').forEach(el=>el.innerHTML=fgChannels.map(s=>`<option>${fgEsc(s)}</option>`).join(''));
 $('fgMonth').addEventListener('change',fgRender);$('fgRefresh').addEventListener('click',fgLoad);
@@ -19060,7 +19061,7 @@ $('fgSourceForm').addEventListener('submit',async e=>{e.preventDefault();const i
 $('fgCustomer').addEventListener('change',()=>{$('fgSourceForm').elements.source.value=fgFind('source',$('fgCustomer').value)?.payload.source||'Unknown';});
 $('fgExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const p=fgForm(e.target);p.amount=Number(p.amount);if(p.amount>0&&await fgSave('expense',crypto.randomUUID(),p)){e.target.reset();e.target.elements.date.value=fgToday();}});
 $('growthView').addEventListener('change',async e=>{if(e.target.dataset.fgTask!==undefined){const checked=e.target.checked;if(!await fgSave('task',fgWeek()+'-'+e.target.dataset.fgTask,{done:checked}))e.target.checked=!checked;}});
-$('growthView').addEventListener('click',async e=>{const b=e.target.closest('[data-fg-action]');if(!b)return;const id=b.dataset.fgId,action=b.dataset.fgAction,r=fgRows.find(x=>x.id===id);if(action==='delete')return fgDelete(id);if(action==='reminder')return fgSave('reminder',id,{date:fgToday()});if(!r)return;if(action==='edit'){fgEdit=r.record_key;Object.entries(r.payload).forEach(([k,v])=>{if($('fgLeadForm').elements[k])$('fgLeadForm').elements[k].value=v;});$('fgLeadForm').scrollIntoView();}if(action==='customer'){if(customerEdit||$('customerSaveButton').disabled){fgMsg('Finish the current customer edit first.',true);return;}const p=r.payload;document.querySelector('[data-view="customersView"]').click();resetCustomerForm();const parts=p.name.trim().split(/\s+/);$('customerFirstName').value=parts.shift()||'';if(customerFormFields.last_name)$(customerFormFields.last_name).value=parts.join(' ');if(customerFormFields.phone)$(customerFormFields.phone).value=p.phone||'';showCustomerMessage('Review for duplicates before saving. Then return to Growth to mark this lead converted and assign its source.');$('customerFormTitle').scrollIntoView();}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fg-action]');if(!b)return;const id=b.dataset.fgId,action=b.dataset.fgAction,r=fgRows.find(x=>x.id===id);if(action==='delete')return fgDelete(id);if(action==='reminder')return fgSave('reminder',id,{date:fgToday()});if(!r)return;if(action==='edit'){fgEdit=r.record_key;Object.entries(r.payload).forEach(([k,v])=>{if($('fgLeadForm').elements[k])$('fgLeadForm').elements[k].value=v;});$('fgLeadForm').scrollIntoView();}if(action==='customer'){if(customerEdit||$('customerSaveButton').disabled){fgMsg('Finish the current customer edit first.',true);return;}const p=r.payload;document.querySelector('[data-view="customersView"]').click();resetCustomerForm();const parts=p.name.trim().split(/\s+/);$('customerFirstName').value=parts.shift()||'';if(customerFormFields.last_name)$(customerFormFields.last_name).value=parts.join(' ');if(customerFormFields.phone)$(customerFormFields.phone).value=p.phone||'';showCustomerMessage('Review for duplicates before saving. Then return to Growth to mark this lead converted and assign its source.');$('customerFormTitle').scrollIntoView();}});
 
 
 const fccEsc=v=>escapeHtml(String(v??''));
@@ -19077,6 +19078,18 @@ function fccRender(){const d=fccData;if(!d.jobs)return;const year=new Date().get
 function fccEquipmentRender(){if(!fccData.jobs)return;const q=$('fccSearch').value.toLowerCase();fccTable('fccEquipment',['Customer','Equipment','Serial','Job','Status','Completed'],fccData.jobs.filter(j=>[customerName(j.customers),jobEquipment(j),j.equipment?.serial_number].join(' ').toLowerCase().includes(q)).map(j=>[customerName(j.customers),jobEquipment(j),j.equipment?.serial_number||'',j.job_number,j.status,j.date_completed||'']));}
 $('fccSearch').addEventListener('input',fccEquipmentRender);$('fccRefresh').addEventListener('click',fccLoad);
 $('fccFolder').addEventListener('click',()=>{const c=fccData.customers?.find(c=>String(c.id)===$('fccCustomer').value);if(!c)return alert('Choose a customer.');$('printArea').innerHTML=`<div class="invoice-print"><div class="invoice-print-header"><div><img src="logo.png" alt="FSER"><h2>Flores Small Engine Repair</h2></div><div class="invoice-print-title"><h1>CUSTOMER FILE</h1></div></div><h2>${fccEsc(customerName(c))}</h2><h3>Customer number: ${fccEsc(c.portal_number)}</h3><p>Confidential — internal business record</p><h3>File contents</h3><p>□ Approved estimates / authorization</p><p>□ Repair tickets and equipment details</p><p>□ Parts receipts and warranty documents</p><p>□ Final invoices and payment receipts</p><p>□ Follow-up or warranty notes</p><h3>Equipment / notes</h3><p>________________________________________________________</p><p>________________________________________________________</p></div>`;window.print();});
+
+$('fserLeadReload').addEventListener('click',fgLoad);
+$('customerHistoryContent').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-profile-action]');if(!b)return;const id=Number(b.dataset.profileId),a=b.dataset.profileAction;b.disabled=true;
+ try{
+ if(a==='folder'){const c=customers.find(x=>Number(x.id)===id);if(!c)throw Error('Customer not found');$('printArea').innerHTML=`<div class="invoice-print"><div class="invoice-print-header"><div><img src="logo.png" alt="FSER"><h2>Flores Small Engine Repair</h2></div><div class="invoice-print-title"><h1>CUSTOMER FILE</h1></div></div><h2>${escapeHtml(customerName(c))}</h2><p>Customer # ${escapeHtml(c.portal_number)}</p><p>Phone: ${escapeHtml(c.phone)}</p><p>Equipment / notes: ________________________________________</p><p>Confidential — internal business record</p><h3>File checklist</h3><p>□ Approved estimates / authorization</p><p>□ Repair tickets and equipment details</p><p>□ Parts receipts and warranty documents</p><p>□ Final invoices and payment receipts</p><p>□ Follow-up notes</p></div>`;window.print();return;}
+ if(a==='edit'){closeModal('customerHistoryModal');editCustomer(id);return;}
+ if(a==='job'){await loadJobs();if(!jobs.some(x=>x.id===id))throw Error('Job not found');closeModal('customerHistoryModal');await openJob(id);return;}
+ if(a==='estimate'||a==='printEstimate'){await loadEstimates();if(!estimates.some(x=>x.id===id))throw Error('Estimate not found');if(a==='estimate'){closeModal('customerHistoryModal');await openEstimate(id);}else await printEstimate(id);return;}
+ if(a==='invoice'||a==='printInvoice'){await loadInvoices();if(!invoices.some(x=>x.id===id))throw Error('Invoice not found');if(a==='invoice'){closeModal('customerHistoryModal');await openInvoice(id);}else await printInvoice(id);}
+ }catch(err){alert(err.message||String(err));}finally{b.disabled=false;}
+});
 </script>
 
 
